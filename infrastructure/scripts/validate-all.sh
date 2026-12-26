@@ -1,17 +1,27 @@
 #!/usr/bin/env bash
-# Read-only pre-deployment validation script (safe to run without modifying AWS or production).
+# Read-only pre-deployment validation script against SPANYX account profile (728709252507).
 set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 REGION="${AWS_REGION:-ap-south-1}"
+PROFILE="${AWS_PROFILE:-spanyx}"
 
-echo "=== 1. Validating CloudFormation Template ==="
+echo "=== 1. Verifying Target AWS CLI Account Identity (728709252507) ==="
+ACTIVE_ACCOUNT="$(aws sts get-caller-identity --profile "$PROFILE" --query Account --output text)"
+if [[ "$ACTIVE_ACCOUNT" != "728709252507" ]]; then
+  echo "ERROR: Expected account 728709252507 via profile '$PROFILE', got '$ACTIVE_ACCOUNT'."
+  exit 1
+fi
+echo "Confirmed AWS Account: $ACTIVE_ACCOUNT (profile=$PROFILE, region=$REGION)"
+
+echo "=== 2. Validating CloudFormation Template ==="
 aws cloudformation validate-template \
+  --profile "$PROFILE" \
   --region "$REGION" \
   --template-body "file://${ROOT_DIR}/infrastructure/cloudformation-template.yaml" \
   --output table
 
-echo "=== 2. Validating JSON Policies & Schemas ==="
+echo "=== 3. Validating JSON Policies & Schemas ==="
 for json_file in \
   "${ROOT_DIR}/infrastructure/iam/lambda-execution-policy.json" \
   "${ROOT_DIR}/infrastructure/iam/deployer-policy.json" \
@@ -25,7 +35,7 @@ do
   echo "OK: $json_file"
 done
 
-echo "=== 3. Validating Lambda Backend Build & Tests ==="
+echo "=== 4. Validating Lambda Backend Build & Tests ==="
 pushd "${ROOT_DIR}/infrastructure/lambda" >/dev/null
 npm test
 popd >/dev/null

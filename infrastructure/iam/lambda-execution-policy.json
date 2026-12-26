@@ -8,7 +8,7 @@
         "logs:CreateLogStream",
         "logs:PutLogEvents"
       ],
-      "Resource": "arn:aws:logs:ap-south-1:597437436068:log-group:/aws/lambda/muftiazambihar-api:*"
+      "Resource": "arn:aws:logs:ap-south-1:728709252507:log-group:/aws/lambda/muftiazambihar-api:*"
     },
     {
       "Sid": "DynamoDbContentTableScoped",
@@ -21,8 +21,8 @@
         "dynamodb:Query"
       ],
       "Resource": [
-        "arn:aws:dynamodb:ap-south-1:597437436068:table/muftiazambihar-content",
-        "arn:aws:dynamodb:ap-south-1:597437436068:table/muftiazambihar-content/index/GSI1"
+        "arn:aws:dynamodb:ap-south-1:728709252507:table/muftiazambihar-content",
+        "arn:aws:dynamodb:ap-south-1:728709252507:table/muftiazambihar-content/index/GSI1"
       ]
     },
     {
@@ -33,7 +33,7 @@
         "s3:GetObject",
         "s3:DeleteObject"
       ],
-      "Resource": "arn:aws:s3:::muftiazambihar-media-597437436068/public/*"
+      "Resource": "arn:aws:s3:::muftiazambihar-media-728709252507/public/*"
     },
     {
       "Sid": "SsmSecretsReadScoped",
@@ -43,8 +43,8 @@
         "ssm:GetParameters"
       ],
       "Resource": [
-        "arn:aws:ssm:ap-south-1:597437436068:parameter/muftiazambihar/admin/password-hash",
-        "arn:aws:ssm:ap-south-1:597437436068:parameter/muftiazambihar/admin/session-secret"
+        "arn:aws:ssm:ap-south-1:728709252507:parameter/muftiazambihar/admin/password-hash",
+        "arn:aws:ssm:ap-south-1:728709252507:parameter/muftiazambihar/admin/session-secret"
       ]
     }
   ]

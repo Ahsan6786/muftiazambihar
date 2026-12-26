@@ -63,8 +63,9 @@
 
 ## 3. Confirmation Against Budget Targets
 
+- **Account Status & Credits Note:** Account `728709252507` (`spanyx`) is on the **AWS Free Plan** with `$95.68 USD` remaining credits expiring **June 11, 2027**. Credits apply at the account level (shared with SPANYX's `spanyx-ec2`), are temporary, and may not cover every charge or service. This architecture is sized strictly below `₹500/month` on **real on-demand pricing even with ₹0 credits**.
 - **Target `₹100–₹300/month`:** **Easily achievable** — realistic low and medium traffic costs **`₹3–₹25/month`**, leaving wide headroom under both the `₹100–₹300` target and the `₹500/month` hard cap.
-- **Configured Budget Guardrail:** CloudFormation defines a **`$5.00 USD/month` (`~₹507` incl. GST / `₹430` ex-GST)** AWS Budget with email alerts at **50% (`$2.50`)**, **80% (`$4.00`)**, and **100% forecasted**. (Recommend setting `$4.00/month` once billing email is finalized if you want alerts strictly below `₹450` incl. GST.)
+- **Configured Budget Guardrail:** CloudFormation defines a **`$5.00 USD/month` (`~₹507` incl. GST / `₹430` ex-GST)** AWS Budget (`muftiazambihar-monthly-budget`) with email alerts at **50% (`$2.50`)**, **80% (`$4.00`)**, and **100% forecasted**. Also activate the `Project` user-defined cost-allocation tag in AWS Billing Console to isolate `Project=Muftiazambihar` spend reporting from `Project=SPANYX`.
 
 ---
 

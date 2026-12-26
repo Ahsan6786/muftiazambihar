@@ -8,10 +8,10 @@
 - [x] **Login brute-force protection:** `POST /api/auth/login` enforces 10 attempts per IP per 15 minutes using DynamoDB `RATELIMIT#<ip>` with TTL auto-cleanup, returning `HTTP 429` beyond threshold.
 
 ## 2. IAM Least-Privilege Review (Action Required Before Prod)
-- [ ] **Current CLI User Warning:** Live inspection showed `arn:aws:iam::597437436068:user/ltc-production-admin` currently has `AdministratorAccess`. Before regular deployments, attach the scoped policy in `infrastructure/iam/deployer-policy.json` to a dedicated deployer user/role instead of using full `AdministratorAccess`.
+- [ ] **Current CLI Identity Warning (`root`):** Live inspection of `AWS_PROFILE=spanyx` (`728709252507`) resolves as `arn:aws:iam::728709252507:root` (zero IAM users exist yet). Before routine operations, create an IAM deployer user/role with the scoped policy in `infrastructure/iam/deployer-policy.json` (`muftiazambihar-*` only) instead of operating as `root`.
 - [x] **Lambda Execution Role Scoped:** `BackendLambdaRole` (`muftiazambihar-lambda-execution-role`, `infrastructure/iam/lambda-execution-policy.json`) grants access ONLY to:
   - `muftiazambihar-content` + `GSI1` (`GetItem`, `PutItem`, `UpdateItem`, `DeleteItem`, `Query` — NO `Scan` or `DeleteTable`)
-  - `muftiazambihar-media-597437436068/public/*` (`PutObject`, `GetObject`, `DeleteObject` — NO `ListAllMyBuckets` or bucket policy writes)
+  - `muftiazambihar-media-728709252507/public/*` (`PutObject`, `GetObject`, `DeleteObject` — NO `ListAllMyBuckets` or bucket policy writes)
   - The 2 exact SSM parameters (`/muftiazambihar/admin/password-hash`, `/muftiazambihar/admin/session-secret`)
   - CloudWatch Log Group `/aws/lambda/muftiazambihar-api:*`
 
@@ -22,7 +22,7 @@
 - [x] **Auth Guard on All `/api/admin/*` Routes:** Unauthenticated requests immediately return `HTTP 401`.
 
 ## 4. S3 Bucket Security
-- [x] **Separate buckets:** `FrontendBucket` (`muftiazambihar-frontend-597437436068`) is completely separate from `MediaBucket` (`muftiazambihar-media-597437436068`).
+- [x] **Separate buckets:** `FrontendBucket` (`muftiazambihar-frontend-728709252507`) is completely separate from `MediaBucket` (`muftiazambihar-media-728709252507`) and from SPANYX's `spanyx-backups-728709252507`.
 - [x] **Least-privilege public access:** `MediaBucket` blocks all public ACLs (`BlockPublicAcls: true`, `BucketOwnerEnforced`) and allows public `s3:GetObject` ONLY on `/public/*`.
 - [x] **Presigned Upload Guardrails:** Lambda validates MIME type (`image/jpeg`, `image/png`, `image/webp` only) and exact size (`1 byte – 5 MB`), signs `content-type` + `content-length` into the SigV4 PUT URL (expires in 120s), and uses UUID filenames (`public/articles/YYYY/MM/<uuid>.<ext>`).
 - [x] **Orphan upload cleanup:** S3 Lifecycle rule aborts incomplete multipart uploads after 1 day.

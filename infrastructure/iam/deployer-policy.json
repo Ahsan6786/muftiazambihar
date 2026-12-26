@@ -16,7 +16,7 @@
         "cloudformation:DescribeChangeSet",
         "cloudformation:ExecuteChangeSet"
       ],
-      "Resource": "arn:aws:cloudformation:ap-south-1:597437436068:stack/muftiazambihar-*/*"
+      "Resource": "arn:aws:cloudformation:ap-south-1:728709252507:stack/muftiazambihar-*/*"
     },
     {
       "Sid": "S3MuftiazambiharBucketsOnly",
@@ -51,7 +51,7 @@
         "dynamodb:DescribeTimeToLive",
         "dynamodb:TagResource"
       ],
-      "Resource": "arn:aws:dynamodb:ap-south-1:597437436068:table/muftiazambihar-*"
+      "Resource": "arn:aws:dynamodb:ap-south-1:728709252507:table/muftiazambihar-*"
     },
     {
       "Sid": "LambdaMuftiazambiharFunctionOnly",
@@ -65,7 +65,7 @@
         "lambda:RemovePermission",
         "lambda:TagResource"
       ],
-      "Resource": "arn:aws:lambda:ap-south-1:597437436068:function:muftiazambihar-*"
+      "Resource": "arn:aws:lambda:ap-south-1:728709252507:function:muftiazambihar-*"
     },
     {
       "Sid": "ApiGatewayAndLogsMuftiazambiharScoped",
@@ -82,7 +82,7 @@
       ],
       "Resource": [
         "arn:aws:apigateway:ap-south-1::/apis*",
-        "arn:aws:logs:ap-south-1:597437436068:log-group:/aws/lambda/muftiazambihar-*"
+        "arn:aws:logs:ap-south-1:728709252507:log-group:/aws/lambda/muftiazambihar-*"
       ]
     },
     {
@@ -96,7 +96,7 @@
         "iam:PassRole",
         "iam:TagRole"
       ],
-      "Resource": "arn:aws:iam::597437436068:role/muftiazambihar-*"
+      "Resource": "arn:aws:iam::728709252507:role/muftiazambihar-*"
     },
     {
       "Sid": "SsmMuftiazambiharSecretsOnly",
@@ -106,7 +106,7 @@
         "ssm:GetParameter",
         "ssm:DescribeParameters"
       ],
-      "Resource": "arn:aws:ssm:ap-south-1:597437436068:parameter/muftiazambihar/*"
+      "Resource": "arn:aws:ssm:ap-south-1:728709252507:parameter/muftiazambihar/*"
     },
     {
       "Sid": "BudgetsScoped",
@@ -116,7 +116,7 @@
         "budgets:ModifyBudget",
         "budgets:ViewBudget"
       ],
-      "Resource": "arn:aws:budgets::597437436068:budget/muftiazambihar-*"
+      "Resource": "arn:aws:budgets::728709252507:budget/muftiazambihar-*"
     }
   ]
 }

@@ -19,7 +19,7 @@ import type {
 
 const REGION = process.env.AWS_REGION || "ap-south-1";
 const TABLE_NAME = process.env.TABLE_NAME || "muftiazambihar-content";
-const MEDIA_BUCKET = process.env.MEDIA_BUCKET || "muftiazambihar-media-597437436068";
+const MEDIA_BUCKET = process.env.MEDIA_BUCKET || "muftiazambihar-media-728709252507";
 const ALLOWED_ORIGIN = process.env.ALLOWED_ORIGIN || "http://localhost:3001";
 const SSM_ADMIN_PASSWORD_PARAM =
   process.env.SSM_ADMIN_PASSWORD_PARAM || "/muftiazambihar/admin/password-hash";

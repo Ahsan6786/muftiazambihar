@@ -24,8 +24,8 @@ function createInMemoryDeps(passwordPlain) {
     signer: {
       async createPresignedPutUrl({ key }) {
         return {
-          uploadUrl: `https://muftiazambihar-media-597437436068.s3.ap-south-1.amazonaws.com/${key}?X-Amz-Signature=mock`,
-          publicUrl: `https://muftiazambihar-media-597437436068.s3.ap-south-1.amazonaws.com/${key}`,
+          uploadUrl: `https://muftiazambihar-media-728709252507.s3.ap-south-1.amazonaws.com/${key}?X-Amz-Signature=mock`,
+          publicUrl: `https://muftiazambihar-media-728709252507.s3.ap-south-1.amazonaws.com/${key}`,
         };
       },
     },
@@ -191,7 +191,7 @@ test("AWS SigV4 presigner & DynamoDB AttributeValue round-trip", () => {
   assert.deepEqual(roundTripped, sample);
 
   const signed = createPresignedS3PutUrl({
-    bucket: "muftiazambihar-media-597437436068",
+    bucket: "muftiazambihar-media-728709252507",
     region: "ap-south-1",
     key: "public/articles/2027/01/test.webp",
     contentType: "image/webp",
@@ -210,6 +210,6 @@ test("AWS SigV4 presigner & DynamoDB AttributeValue round-trip", () => {
   assert.match(signed.uploadUrl, /X-Amz-Signature=[a-f0-9]{64}$/);
   assert.equal(
     signed.publicUrl,
-    "https://muftiazambihar-media-597437436068.s3.ap-south-1.amazonaws.com/public/articles/2027/01/test.webp"
+    "https://muftiazambihar-media-728709252507.s3.ap-south-1.amazonaws.com/public/articles/2027/01/test.webp"
   );
 });

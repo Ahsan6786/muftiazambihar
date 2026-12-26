@@ -9,8 +9,8 @@ verify_muftiazambihar_isolation
 
 REGION="${AWS_REGION:-ap-south-1}"
 STACK_NAME="${AWS_STACK_NAME:-muftiazambihar-production}"
-FRONTEND_BUCKET="${S3_FRONTEND_BUCKET:-muftiazambihar-frontend-597437436068}"
-MEDIA_BUCKET="${S3_MEDIA_BUCKET:-muftiazambihar-media-597437436068}"
+FRONTEND_BUCKET="${S3_FRONTEND_BUCKET:-muftiazambihar-frontend-728709252507}"
+MEDIA_BUCKET="${S3_MEDIA_BUCKET:-muftiazambihar-media-728709252507}"
 ALLOWED_ORIGIN="${ALLOWED_ORIGIN:?Set ALLOWED_ORIGIN (e.g. https://yourdomain.com)}"
 BUDGET_EMAIL="${BUDGET_ALERT_EMAIL:-}"
 

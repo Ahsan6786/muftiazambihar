@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
-# Shared deployment isolation guard for Project=Muftiazambihar.
-# Ensures scripts NEVER run without explicit authorization or accidentally touch SPANYX or other workloads.
+# Shared deployment isolation guard for Project=Muftiazambihar in SPANYX AWS Account (728709252507).
+# Defaults AWS_PROFILE to 'spanyx' and hard-blocks if sts get-caller-identity does not return 728709252507.
 set -euo pipefail
+
+export AWS_PROFILE="${AWS_PROFILE:-spanyx}"
 
 verify_muftiazambihar_isolation() {
   if [[ "${DEPLOY_AUTHORIZED:-NO}" != "YES" ]]; then
@@ -9,7 +11,8 @@ verify_muftiazambihar_isolation() {
     exit 1
   fi
 
-  local expected_account="597437436068"
+  local expected_account="728709252507"
+  local wrong_account="597437436068"
   local expected_region="ap-south-1"
   local active_region="${AWS_REGION:-ap-south-1}"
 
@@ -19,15 +22,19 @@ verify_muftiazambihar_isolation() {
   fi
 
   local active_account
-  active_account="$(aws sts get-caller-identity --query Account --output text)"
+  active_account="$(aws sts get-caller-identity --profile "$AWS_PROFILE" --query Account --output text)"
+  if [[ "$active_account" == "$wrong_account" ]]; then
+    echo "BLOCKED: Active profile '$AWS_PROFILE' points to wrong account ${wrong_account}. Switch to spanyx (728709252507)."
+    exit 1
+  fi
   if [[ "$active_account" != "$expected_account" ]]; then
-    echo "BLOCKED: Expected AWS Account ${expected_account}, got '${active_account}'."
+    echo "BLOCKED: Expected AWS Account ${expected_account} (spanyx), got '${active_account}'."
     exit 1
   fi
 
   local stack_name="${AWS_STACK_NAME:-muftiazambihar-production}"
-  local frontend_bucket="${S3_FRONTEND_BUCKET:-muftiazambihar-frontend-597437436068}"
-  local media_bucket="${S3_MEDIA_BUCKET:-muftiazambihar-media-597437436068}"
+  local frontend_bucket="${S3_FRONTEND_BUCKET:-muftiazambihar-frontend-728709252507}"
+  local media_bucket="${S3_MEDIA_BUCKET:-muftiazambihar-media-728709252507}"
   local admin_param="${SSM_ADMIN_PASSWORD_PARAM:-/muftiazambihar/admin/password-hash}"
   local session_param="${SSM_SESSION_SECRET_PARAM:-/muftiazambihar/admin/session-secret}"
 
@@ -44,5 +51,5 @@ verify_muftiazambihar_isolation() {
     exit 1
   fi
 
-  echo "Isolation guard passed: Account=$active_account Region=$active_region Stack=$stack_name Prefix=muftiazambihar-"
+  echo "Isolation guard passed: Profile=$AWS_PROFILE Account=$active_account Region=$active_region Stack=$stack_name"
 }

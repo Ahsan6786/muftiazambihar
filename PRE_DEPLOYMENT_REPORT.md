@@ -10,28 +10,26 @@
 1. **Application Codebase (`/Users/ahsanimamkhan/mufti-azam-bihar`)**
    - Inspected `package.json`, `next.config.ts`, `src/proxy.ts`, `src/app/layout.tsx`, `src/app/[locale]/**`, `src/app/admin/**`, `src/app/api/**`, `src/db/schema.ts`, `src/lib/queries.ts`, `src/lib/storage.ts`, `src/app/sitemap.ts`, and `src/app/robots.ts`.
    - Verified the site is currently Next.js `16.4.6` with SSR (`force-dynamic` + `headers()` + Drizzle ORM PostgreSQL + local `storage/uploads/`).
-2. **AWS CLI & Live Account State (`ap-south-1` Mumbai)**
-   - Inspected read-only via `aws sts get-caller-identity`, `s3api list-buckets`, `dynamodb list-tables`, `lambda list-functions`, `apigatewayv2 get-apis`, `apigateway get-rest-apis`, `ssm describe-parameters`, `budgets describe-budgets`, `cloudformation list-stacks`, `ec2 describe-instances`, `ec2 describe-security-groups`, `rds describe-db-instances`, `route53 list-hosted-zones`, `cloudfront list-distributions`, `iam list-roles`, and `iam list-attached-user-policies`.
-   - **Account ID:** `597437436068` | **Region:** `ap-south-1` | **IAM User:** `arn:aws:iam::597437436068:user/ltc-production-admin` (currently attached policy: `AdministratorAccess`).
-   - **Existing Account Resources Found (Untouched — Isolated from `muftiazambihar-*`):**
-     - S3 Buckets: `life-awakening-media-2026`, `mitwpu-ltc-media-prod`, `mitwpultc-media`
-     - EC2 Instances: `i-04c096c85e4b07b15` (`life-transformation`), `i-0329fcb89c2f55146` (`life-awakening-server` / `Project=LifeAwakening`)
-     - RDS Instances: `life-awakening-db`, `ltc-production-db`
-     - Security Groups: `life-awakening-ec2-sg`, `life-awakening-rds-sg`, `ltc-rds-new-sg`, `ltc-prod-new-sg`, `launch-wizard-1`, `default`
-     - IAM Roles: `life-awakening-ec2-role`, `LTC-EC2-S3-Role` (plus AWS service-linked roles)
-     - Budgets: `LTC-Production-Monthly-Budget` (`$100.0 USD`)
-     - DynamoDB Tables, Lambda Functions, API Gateway HTTP/REST APIs, CloudFormation Stacks, SSM Parameters (`ap-south-1`), Route 53 Hosted Zones, CloudFront Distributions: None (`0`).
-     - No `spanyx-*` or `muftiazambihar-*` resources currently exist in `ap-south-1`.
+2. **AWS CLI & Live Account State (`ap-south-1` Mumbai — SPANYX Account `728709252507`)**
+   - Default CLI profile (`597437436068`) was explicitly bypassed/rejected via safety guard; target profile `AWS_PROFILE=spanyx` verified via `aws sts get-caller-identity --profile spanyx` returning Account **`728709252507`** (`arn:aws:iam::728709252507:root`, `region: ap-south-1`).
+   - **Account Plan:** AWS Free Plan (`$95.68 USD` remaining credits, expires June 11, 2027 — account-level; budget targets below are calculated on real post-credit on-demand pricing).
+   - **Existing SPANYX Resources Found in `728709252507` (Untouched — Isolated from `muftiazambihar-*`):**
+     - S3 Bucket: `spanyx-backups-728709252507`
+     - EC2 Instance: `i-0b92bbf907721fd49` (`Name: spanyx-ec2`, `Project: SPANYX`, state `running`)
+     - Security Groups: `sg-08bb51864371f8a08` (`spanyx-sg`), `sg-0f79353595f7673f0` (`default`)
+     - IAM Role: `spanyx-ec2-role` (plus AWS service-linked roles)
+     - DynamoDB Tables, Lambda Functions, API Gateway HTTP APIs, CloudFormation Stacks, SSM Parameters, CloudWatch Log Groups, RDS Instances, IAM Users, Budgets (`ap-south-1`), CloudFront Distributions: None (`0`).
+     - Zero `muftiazambihar-*` resources exist; zero naming conflicts.
 
 ---
 
 ## 2. What Was Configured & Prepared Locally
 
-- `infrastructure/cloudformation-template.yaml`: Isolated stack `muftiazambihar-production` with `muftiazambihar-*` resource names, required project tags (`Project=Muftiazambihar`, `Environment=Production`, `ManagedBy=CloudFormation`, `Owner=IndependentWebsite`), S3 Frontend (`muftiazambihar-frontend-597437436068`), S3 Media (`muftiazambihar-media-597437436068`), DynamoDB `PAY_PER_REQUEST` (`muftiazambihar-content` + `GSI1` + TTL), `arm64` Node.js 20 Lambda & API Gateway HTTP API (`muftiazambihar-api` with CORS & throttling), 7-day CloudWatch Log Group (`/aws/lambda/muftiazambihar-api`), least-privilege Lambda IAM role (`muftiazambihar-lambda-execution-role`), and conditional `$5/mo` AWS Budget (`muftiazambihar-monthly-budget`).
-- `infrastructure/iam/`: Scoped `lambda-execution-policy.json`, `deployer-policy.json` (`muftiazambihar-*` only), `s3-frontend-bucket-policy.json`, `s3-media-bucket-policy.json`.
+- `infrastructure/cloudformation-template.yaml`: Isolated stack `muftiazambihar-production` targeting account `728709252507` (`ap-south-1`) with `muftiazambihar-*` resource names, required project tags (`Project=Muftiazambihar`, `Environment=Production`, `ManagedBy=CloudFormation`, `Owner=IndependentWebsite`), S3 Frontend (`muftiazambihar-frontend-728709252507`), S3 Media (`muftiazambihar-media-728709252507`), DynamoDB `PAY_PER_REQUEST` (`muftiazambihar-content` + `GSI1` + TTL), `arm64` Node.js 20 Lambda & API Gateway HTTP API (`muftiazambihar-api` with CORS & throttling), 7-day CloudWatch Log Group (`/aws/lambda/muftiazambihar-api`), least-privilege Lambda IAM role (`muftiazambihar-lambda-execution-role`), and conditional `$5/mo` AWS Budget (`muftiazambihar-monthly-budget`).
+- `infrastructure/iam/`: Scoped `lambda-execution-policy.json`, `deployer-policy.json` (`muftiazambihar-*` in account `728709252507` only), `s3-frontend-bucket-policy.json`, `s3-media-bucket-policy.json`.
 - `infrastructure/dynamodb/schema.json` & `infrastructure/s3/{cors,lifecycle}.json`.
 - `infrastructure/lambda/`: Zero-dependency TypeScript Lambda API (`src/{app,auth,aws-sigv4,index,types,validators}.ts`) implementing single-password login (`scrypt` + SSM `SecureString` + HMAC tokens), DynamoDB login rate limiting, draft/publish/unpublish/edit/delete/preview articles, and validated S3 presigned image uploads.
-- `infrastructure/scripts/`: `validate-all.sh` (read-only), `_safety_guard.sh` (account `597437436068`, region `ap-south-1`, `muftiazambihar-` prefix checks), and guarded `setup-secrets.sh`, `deploy-backend.sh`, `deploy-frontend.sh` (require `DEPLOY_AUTHORIZED=YES`).
+- `infrastructure/scripts/`: `validate-all.sh` (verifies `728709252507` via `spanyx` profile), `_safety_guard.sh` (hard-blocks wrong account `597437436068` and requires `728709252507` + `ap-south-1` + `muftiazambihar-` prefix), and guarded `setup-secrets.sh`, `deploy-backend.sh`, `deploy-frontend.sh` (require `DEPLOY_AUTHORIZED=YES`).
 - Documentation & Templates: `AWS_ARCHITECTURE.md`, `AWS_COST_ESTIMATE.md`, `AWS_DEPLOYMENT_PLAN.md`, `AWS_SECURITY_CHECKLIST.md`, `.env.example` (passwords replaced with placeholders).
 
 ---
@@ -66,4 +64,4 @@
    - Budget alert email (`BUDGET_ALERT_EMAIL`)
    - Single admin password to enter during `setup-secrets.sh`
 4. **PostgreSQL -> DynamoDB Data Migration:** Migrate existing seeded/posted data (biography, profile, fatwas, books, articles, gallery) into DynamoDB once the stack is deployed.
-5. **AWS `ltc-production-admin` Permissions:** Consider scoping down from `AdministratorAccess` using `infrastructure/iam/deployer-policy.json`.
+5. **Create Dedicated IAM Deployer User (Security):** Create an IAM deployer user/role in `728709252507` with `infrastructure/iam/deployer-policy.json` instead of deploying as `root`.

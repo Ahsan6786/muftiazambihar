@@ -4,17 +4,19 @@
 
 ---
 
-## 1. Pre-Deployment State Verified in Account `597437436068` (`ap-south-1`)
+## 1. Pre-Deployment State Verified in SPANYX Account `728709252507` (`ap-south-1`)
 
-- **IAM Identity:** `arn:aws:iam::597437436068:user/ltc-production-admin`
-- **Existing Account Resources (Completely Untouched):**
-  - S3 Buckets: `life-awakening-media-2026`, `mitwpu-ltc-media-prod`, `mitwpultc-media`
-  - EC2 / RDS / Security Groups / IAM Roles: `life-transformation`, `life-awakening-server`, `life-awakening-db`, `ltc-production-db`, `life-awakening-ec2-role`, `LTC-EC2-S3-Role`
-  - Budget: `LTC-Production-Monthly-Budget` (`$100.0 USD`)
+- **AWS Profile & Identity:** `AWS_PROFILE=spanyx` -> `arn:aws:iam::728709252507:root` (Account ID `728709252507`). *Safety guard rejects legacy account `597437436068`.*
+- **Existing SPANYX Resources (Completely Untouched):**
+  - S3 Bucket: `spanyx-backups-728709252507`
+  - EC2 Instance: `i-0b92bbf907721fd49` (`Name: spanyx-ec2`, `Project: SPANYX`, state `running`)
+  - Security Groups: `sg-08bb51864371f8a08` (`spanyx-sg`), `sg-0f79353595f7673f0` (`default`)
+  - IAM Role: `spanyx-ec2-role`
+  - Existing DynamoDB / Lambda / API GW / Budgets / SSM / CloudFront: None (`0`)
 - **Isolated Resource Namespace (`muftiazambihar-` Prefix, Tags: `Project=Muftiazambihar`, `Environment=Production`, `ManagedBy=CloudFormation`, `Owner=IndependentWebsite`):**
   - CloudFormation Stack: `muftiazambihar-production`
-  - Frontend S3 Bucket: `muftiazambihar-frontend-597437436068`
-  - Media S3 Bucket: `muftiazambihar-media-597437436068`
+  - Frontend S3 Bucket: `muftiazambihar-frontend-728709252507`
+  - Media S3 Bucket: `muftiazambihar-media-728709252507`
   - DynamoDB Table: `muftiazambihar-content`
   - Lambda Function & API Gateway HTTP API: `muftiazambihar-api`
   - IAM Execution Role: `muftiazambihar-lambda-execution-role`
@@ -36,6 +38,7 @@
 Prompts securely (password never stored in CloudFormation templates or shell files):
 ```bash
 export DEPLOY_AUTHORIZED=YES
+export AWS_PROFILE=spanyx
 export AWS_REGION=ap-south-1
 ./infrastructure/scripts/setup-secrets.sh
 ```
@@ -43,6 +46,7 @@ export AWS_REGION=ap-south-1
 ### Step 3: Deploy CloudFormation Stack & Zero-Dependency Lambda Backend
 ```bash
 export DEPLOY_AUTHORIZED=YES
+export AWS_PROFILE=spanyx
 export AWS_REGION=ap-south-1
 export ALLOWED_ORIGIN="https://YOUR_CUSTOM_DOMAIN"
 export BUDGET_ALERT_EMAIL="your-billing-alert@example.com"
@@ -99,5 +103,5 @@ Choose the approved HTTPS method:
 ## 4. Rollback Strategy
 
 - **Backend Lambda Rollback:** Run `aws lambda update-function-code --function-name muftiazambihar-api` with the previous zip artifact or publish numbered Lambda versions.
-- **Frontend Rollback:** Keep the previous `./out` build tarball or re-sync previous build to `s3://muftiazambihar-frontend-597437436068`.
-- **Full Teardown (Zero Ongoing Cost, Isolated):** Empty `s3://muftiazambihar-frontend-597437436068` and `s3://muftiazambihar-media-597437436068`, run `aws cloudformation delete-stack --stack-name muftiazambihar-production --region ap-south-1`, and delete `/muftiazambihar/admin/password-hash` and `/muftiazambihar/admin/session-secret`. Never delete resources outside the `muftiazambihar-` prefix.
+- **Frontend Rollback:** Keep the previous `./out` build tarball or re-sync previous build to `s3://muftiazambihar-frontend-728709252507`.
+- **Full Teardown (Zero Ongoing Cost, Isolated):** Empty `s3://muftiazambihar-frontend-728709252507` and `s3://muftiazambihar-media-728709252507`, run `aws cloudformation delete-stack --profile spanyx --stack-name muftiazambihar-production --region ap-south-1`, and delete `/muftiazambihar/admin/password-hash` and `/muftiazambihar/admin/session-secret`. Never delete resources outside the `muftiazambihar-` prefix.

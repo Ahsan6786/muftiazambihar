@@ -8,7 +8,7 @@ source "${SCRIPT_DIR}/_safety_guard.sh"
 verify_muftiazambihar_isolation
 
 REGION="${AWS_REGION:-ap-south-1}"
-FRONTEND_BUCKET="${S3_FRONTEND_BUCKET:-muftiazambihar-frontend-597437436068}"
+FRONTEND_BUCKET="${S3_FRONTEND_BUCKET:-muftiazambihar-frontend-728709252507}"
 BUILD_DIR="${ROOT_DIR}/out"
 
 if [[ ! -d "$BUILD_DIR" ]]; then

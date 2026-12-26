@@ -1,7 +1,7 @@
 AWSTemplateFormatVersion: "2010-09-09"
 Description: >
   Isolated Serverless AWS Infrastructure for Nana's Website (Muftiazambihar) in ap-south-1 (Mumbai).
-  Namespace: muftiazambihar-* (completely isolated from SPANYX and other workloads in account 597437436068).
+  Namespace: muftiazambihar-* (completely isolated from SPANYX resources in account 728709252507).
   Excludes CloudFront, EC2, RDS, NAT Gateway, ELB, Docker, and Kubernetes.
 
 Parameters:
@@ -11,12 +11,12 @@ Parameters:
     AllowedPattern: "^muftiazambihar$"
   FrontendBucketName:
     Type: String
-    Default: muftiazambihar-frontend-597437436068
+    Default: muftiazambihar-frontend-728709252507
     AllowedPattern: "^muftiazambihar-[a-z0-9-]+$"
     Description: Dedicated S3 bucket for static frontend hosting
   MediaBucketName:
     Type: String
-    Default: muftiazambihar-media-597437436068
+    Default: muftiazambihar-media-728709252507
     AllowedPattern: "^muftiazambihar-[a-z0-9-]+$"
     Description: Dedicated S3 bucket for uploaded photographs and media
   AllowedOrigin:

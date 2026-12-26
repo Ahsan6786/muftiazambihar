@@ -53,8 +53,8 @@ User Browser / Nana's Admin Browser
 
 | Component | Service & Configuration | Purpose |
 | --- | --- | --- |
-| **Frontend Hosting** | S3 Standard (`muftiazambihar-frontend-597437436068`) | Hosts compiled static HTML/CSS/JS bundles (`index.html`, `404.html`) |
-| **Media Storage** | S3 Standard (`muftiazambihar-media-597437436068`) | Stores uploaded article images under `/public/articles/YYYY/MM/<uuid>.<ext>` |
+| **Frontend Hosting** | S3 Standard (`muftiazambihar-frontend-728709252507`) | Hosts compiled static HTML/CSS/JS bundles (`index.html`, `404.html`) |
+| **Media Storage** | S3 Standard (`muftiazambihar-media-728709252507`) | Stores uploaded article images under `/public/articles/YYYY/MM/<uuid>.<ext>` |
 | **API Layer** | API Gateway HTTP API v2 (`muftiazambihar-api`) | Native HTTPS endpoint with CORS and route throttling (`25 req/s`, burst `50`) |
 | **Backend Compute** | AWS Lambda (`muftiazambihar-api`, `nodejs20.x`, `arm64`, 256 MB, 10s timeout) | Zero-dependency TypeScript API (`infrastructure/lambda/`) handling auth, articles, and S3 presigning |
 | **Database** | DynamoDB On-Demand (`muftiazambihar-content`) | Single-table store (`PK`, `SK`, `GSI1`, `ttl` enabled) |
