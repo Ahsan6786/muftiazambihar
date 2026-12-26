@@ -1,15 +1,15 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { FATWA_CATEGORIES, type Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries/en";
 import { formatArchiveDate, pickLocalized } from "@/i18n/utils";
+import { apiFetch, IS_CLOUD_API } from "@/lib/aws-api";
 import { EmptyArchiveState } from "./EmptyArchiveState";
 
 export interface FatwaSummaryItem {
-  id: number;
+  id: string | number;
   fatwaNumber: string;
   slug: string;
   category: string;
@@ -41,31 +41,83 @@ export function FatwaArchiveClient({
   initialCategory,
   initialNumber,
 }: FatwaArchiveClientProps) {
-  const router = useRouter();
+  const [allItems, setAllItems] = useState<FatwaSummaryItem[]>(initialFatwas);
   const [q, setQ] = useState(initialQuery);
   const [category, setCategory] = useState(initialCategory || "all");
   const [fatwaNumber, setFatwaNumber] = useState(initialNumber);
 
-  const applyFilters = (nextQ: string, nextCat: string, nextNum: string) => {
-    const params = new URLSearchParams();
-    if (nextQ.trim()) params.set("q", nextQ.trim());
-    if (nextCat && nextCat !== "all") params.set("category", nextCat);
-    if (nextNum.trim()) params.set("number", nextNum.trim());
-    const qs = params.toString();
-    router.push(`/${locale}/fatwas${qs ? `?${qs}` : ""}`);
-  };
+  useEffect(() => {
+    let active = true;
+    const init = async () => {
+      await Promise.resolve();
+      if (!active) return;
+      if (typeof window !== "undefined") {
+        const sp = new URLSearchParams(window.location.search);
+        const qParam = sp.get("q");
+        const catParam = sp.get("category");
+        const numParam = sp.get("number");
+        if (qParam !== null) setQ(qParam);
+        if (catParam !== null) setCategory(catParam || "all");
+        if (numParam !== null) setFatwaNumber(numParam);
+      }
+      if (!IS_CLOUD_API) return;
+      try {
+        const res = await apiFetch("/api/fatwas");
+        if (!res.ok) return;
+        const data = (await res.json()) as { items?: FatwaSummaryItem[] };
+        if (active && data?.items) {
+          setAllItems(data.items);
+        }
+      } catch {
+        // fallback to pre-rendered items
+      }
+    };
+    void init();
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const filteredFatwas = useMemo(() => {
+    const qLower = q.trim().toLowerCase();
+    const numLower = fatwaNumber.trim().toLowerCase();
+    return allItems.filter((item) => {
+      if (category !== "all" && item.category !== category) return false;
+      if (numLower && !item.fatwaNumber.toLowerCase().includes(numLower)) {
+        return false;
+      }
+      if (qLower) {
+        const hay = [
+          item.fatwaNumber,
+          item.questionTitleEn,
+          item.questionTitleUr,
+          item.questionTitleHi,
+          item.questionEn,
+          item.questionUr,
+          item.questionHi,
+        ]
+          .join(" ")
+          .toLowerCase();
+        if (!hay.includes(qLower)) return false;
+      }
+      return true;
+    });
+  }, [allItems, q, category, fatwaNumber]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    applyFilters(q, category, fatwaNumber);
   };
 
   const handleReset = () => {
     setQ("");
     setCategory("all");
     setFatwaNumber("");
-    router.push(`/${locale}/fatwas`);
   };
+
+  const getDetailHref = (slug: string) =>
+    IS_CLOUD_API
+      ? `/${locale}/fatwas/view/?slug=${encodeURIComponent(slug)}`
+      : `/${locale}/fatwas/${slug}`;
 
   return (
     <div className="space-y-8">
@@ -113,10 +165,7 @@ export function FatwaArchiveClient({
         <div className="flex flex-wrap gap-2 pt-3 border-t border-[#EAE5DA]">
           <button
             type="button"
-            onClick={() => {
-              setCategory("all");
-              applyFilters(q, "all", fatwaNumber);
-            }}
+            onClick={() => setCategory("all")}
             className={`rounded-full px-3.5 py-1.5 text-xs font-medium border transition-colors ${
               category === "all"
                 ? "border-[#133827] bg-[#133827] text-[#F9F7F2]"
@@ -131,10 +180,7 @@ export function FatwaArchiveClient({
               <button
                 key={cat}
                 type="button"
-                onClick={() => {
-                  setCategory(cat);
-                  applyFilters(q, cat, fatwaNumber);
-                }}
+                onClick={() => setCategory(cat)}
                 className={`rounded-full px-3.5 py-1.5 text-xs font-medium border transition-colors ${
                   active
                     ? "border-[#133827] bg-[#133827] text-[#F9F7F2]"
@@ -148,14 +194,14 @@ export function FatwaArchiveClient({
         </div>
       </form>
 
-      {initialFatwas.length === 0 ? (
+      {filteredFatwas.length === 0 ? (
         <EmptyArchiveState
           title={dict.fatwas.noFatwasTitle}
           description={dict.fatwas.noFatwasDesc}
         />
       ) : (
         <div className="divide-y divide-[#EAE5DA] border border-[#E5E0D5] bg-white overflow-hidden">
-          {initialFatwas.map((item) => {
+          {filteredFatwas.map((item) => {
             const title = pickLocalized(
               item as unknown as Record<string, unknown>,
               "questionTitle",
@@ -167,7 +213,7 @@ export function FatwaArchiveClient({
 
             return (
               <article
-                key={item.id}
+                key={String(item.id)}
                 className="p-6 hover:bg-[#F9F7F2] transition-colors flex flex-col sm:flex-row sm:items-center justify-between gap-4"
               >
                 <div className="space-y-2 min-w-0">
@@ -190,7 +236,7 @@ export function FatwaArchiveClient({
 
                   <h2 className="font-display text-xl sm:text-2xl font-semibold text-[#1C1F1D]">
                     <Link
-                      href={`/${locale}/fatwas/${item.slug}`}
+                      href={getDetailHref(item.slug)}
                       className="hover:text-[#133827] transition-colors"
                     >
                       {title}
@@ -199,7 +245,7 @@ export function FatwaArchiveClient({
                 </div>
 
                 <Link
-                  href={`/${locale}/fatwas/${item.slug}`}
+                  href={getDetailHref(item.slug)}
                   className="btn-apple-secondary btn-apple-sm shrink-0"
                 >
                   {dict.site.readMore}

@@ -1,18 +1,10 @@
 import React from "react";
-import { requireAdminPage } from "@/lib/auth";
 import { AdminShell } from "@/components/admin/AdminShell";
 import { ResourceManager } from "@/components/admin/ResourceManager";
 
-export const dynamic = "force-dynamic";
-
-export default async function AdminBooksPage() {
-  const admin = await requireAdminPage();
+export default function AdminBooksPage() {
   return (
-    <AdminShell
-      userName={admin.name}
-      userEmail={admin.email}
-      pageTitle="Books & Publications"
-    >
+    <AdminShell pageTitle="Books & Publications">
       <ResourceManager
         title="Books & Publications"
         subtitle="Manage authored books, fatwa volumes, cover images, and downloadable PDF editions."

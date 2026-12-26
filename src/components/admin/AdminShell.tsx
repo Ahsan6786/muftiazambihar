@@ -1,16 +1,17 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
+import { apiFetch, setSessionToken } from "@/lib/aws-api";
 
 const ADMIN_NAV = [
-  { href: "/admin", label: "Home" },
+  { href: "/admin", label: "Fatwas (Home)" },
+  { href: "/admin/articles", label: "Articles & Photos" },
   { href: "/admin/books", label: "Books" },
   { href: "/admin/speeches", label: "Speeches & Video" },
   { href: "/admin/gallery", label: "Gallery & Photos" },
   { href: "/admin/achievements", label: "Awards" },
-  { href: "/admin/articles", label: "Articles" },
   { href: "/admin/biography", label: "Biography & Profile" },
   { href: "/admin/education", label: "Education" },
   { href: "/admin/teachers", label: "Teachers" },
@@ -21,14 +22,14 @@ const ADMIN_NAV = [
 ];
 
 interface AdminShellProps {
-  userName: string;
-  userEmail: string;
+  userName?: string;
+  userEmail?: string;
   pageTitle: string;
   children: React.ReactNode;
 }
 
 export function AdminShell({
-  userEmail,
+  userEmail = "Mufti-Azam-e-Bihar Admin",
   pageTitle,
   children,
 }: AdminShellProps) {
@@ -36,13 +37,53 @@ export function AdminShell({
   const router = useRouter();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
+  const [authChecked, setAuthChecked] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    apiFetch("/api/auth/me")
+      .then((res) => {
+        if (!active) return;
+        if (!res.ok) {
+          setSessionToken("");
+          router.replace("/admin/login");
+          return;
+        }
+        setAuthChecked(true);
+      })
+      .catch(() => {
+        if (active) {
+          router.replace("/admin/login");
+        }
+      });
+    return () => {
+      active = false;
+    };
+  }, [router]);
 
   const handleLogout = async () => {
     setLoggingOut(true);
-    await fetch("/api/auth/logout", { method: "POST" });
+    try {
+      await apiFetch("/api/auth/logout", { method: "POST" });
+    } catch {
+      // ignore network errors on logout
+    }
+    setSessionToken("");
     router.push("/admin/login");
     router.refresh();
   };
+
+  if (!authChecked) {
+    return (
+      <div
+        dir="ltr"
+        lang="en"
+        className="min-h-screen flex items-center justify-center bg-[#FAF9F6] text-[#525B56] text-sm"
+      >
+        Verifying admin session...
+      </div>
+    );
+  }
 
   const navContent = (
     <div className="flex h-full flex-col bg-[#0D231A] text-[#FAF9F6]">
@@ -59,7 +100,9 @@ export function AdminShell({
         {ADMIN_NAV.map((item) => {
           const active =
             item.href === "/admin"
-              ? pathname === "/admin" || pathname.startsWith("/admin/fatwas")
+              ? pathname === "/admin" ||
+                pathname === "/admin/" ||
+                pathname.startsWith("/admin/fatwas")
               : pathname.startsWith(item.href);
 
           return (

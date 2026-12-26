@@ -1,18 +1,10 @@
 import React from "react";
-import { requireAdminPage } from "@/lib/auth";
 import { AdminShell } from "@/components/admin/AdminShell";
 import { ResourceManager } from "@/components/admin/ResourceManager";
 
-export const dynamic = "force-dynamic";
-
-export default async function AdminServicesPage() {
-  const admin = await requireAdminPage();
+export default function AdminServicesPage() {
   return (
-    <AdminShell
-      userName={admin.name}
-      userEmail={admin.email}
-      pageTitle="Religious Services"
-    >
+    <AdminShell pageTitle="Religious Services">
       <ResourceManager
         title="Islamic & Religious Services"
         subtitle="Manage areas of religious, juristic, and spiritual service."

@@ -52,12 +52,52 @@ export interface LambdaHttpResponse {
   body: string;
 }
 
+export interface FatwaRecord {
+  id: string;
+  fatwaNumber: string;
+  slug: string;
+  category: string;
+  questionTitleEn: string;
+  questionTitleUr: string;
+  questionTitleHi: string;
+  questionEn: string;
+  questionUr: string;
+  questionHi: string;
+  answerEn: string;
+  answerUr: string;
+  answerHi: string;
+  arabicReferences: string;
+  pdfUrl: string;
+  status: ArticleStatus;
+  featured: boolean;
+  createdAt: string;
+  updatedAt: string;
+  publishedAt: string | null;
+}
+
+export interface ContactInquiryRecord {
+  id: string;
+  name: string;
+  phone: string;
+  email: string;
+  subject: string;
+  message: string;
+  createdAt: string;
+}
+
 export interface ContentStore {
   getArticleById(id: string): Promise<ArticleRecord | null>;
   getArticleBySlug(slug: string): Promise<ArticleRecord | null>;
   listArticlesByStatus(status: ArticleStatus, limit?: number): Promise<ArticleRecord[]>;
   saveArticle(article: ArticleRecord, previousSlug?: string): Promise<void>;
   deleteArticle(article: ArticleRecord): Promise<void>;
+  getFatwaById?(id: string): Promise<FatwaRecord | null>;
+  getFatwaBySlug?(slug: string): Promise<FatwaRecord | null>;
+  listFatwasByStatus?(status: ArticleStatus, limit?: number): Promise<FatwaRecord[]>;
+  saveFatwa?(fatwa: FatwaRecord, previousSlug?: string): Promise<void>;
+  deleteFatwa?(fatwa: FatwaRecord): Promise<void>;
+  saveInquiry?(inquiry: ContactInquiryRecord): Promise<void>;
+  listInquiries?(limit?: number): Promise<ContactInquiryRecord[]>;
   getSiteConfig(): Promise<SiteConfigRecord | null>;
   saveSiteConfig(config: SiteConfigRecord): Promise<void>;
   incrementLoginAttempt(ip: string, windowSeconds: number): Promise<number>;

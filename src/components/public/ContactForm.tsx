@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import type { Dictionary } from "@/i18n/dictionaries/en";
 import { useToast } from "@/components/ui/ToastProvider";
+import { apiFetch } from "@/lib/aws-api";
 
 interface ContactFormProps {
   dict: Dictionary;
@@ -21,9 +22,8 @@ export function ContactForm({ dict }: ContactFormProps) {
     e.preventDefault();
     setSubmitting(true);
     try {
-      const res = await fetch("/api/contact", {
+      const res = await apiFetch("/api/contact", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ name, phone, email, subject, message }),
       });
       if (!res.ok) {

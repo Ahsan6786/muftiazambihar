@@ -2,9 +2,19 @@ import React from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import { isValidLocale, type Locale } from "@/i18n/config";
+import { isValidLocale, LOCALES, type Locale } from "@/i18n/config";
 import { formatArchiveDate, getDictionary, pickLocalized } from "@/i18n/utils";
-import { getPublishedArticleBySlug } from "@/lib/queries";
+import { getPublishedArticleBySlug, getPublishedArticles } from "@/lib/queries";
+
+export async function generateStaticParams() {
+  const items = await getPublishedArticles();
+  if (items.length === 0) {
+    return LOCALES.map((locale) => ({ locale, slug: "sample" }));
+  }
+  return LOCALES.flatMap((locale) =>
+    items.map((item) => ({ locale, slug: item.slug }))
+  );
+}
 
 export async function generateMetadata({
   params,

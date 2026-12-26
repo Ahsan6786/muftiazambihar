@@ -149,3 +149,103 @@ export function validateUploadRequest(
 
   return { ok: true, contentType, extension, contentLength };
 }
+
+export interface FatwaInput {
+  fatwaNumber: string;
+  slug?: string;
+  category?: string;
+  questionTitleEn?: string;
+  questionTitleUr?: string;
+  questionTitleHi?: string;
+  questionEn?: string;
+  questionUr?: string;
+  questionHi?: string;
+  answerEn?: string;
+  answerUr?: string;
+  answerHi?: string;
+  arabicReferences?: string;
+  pdfUrl?: string;
+  status?: ArticleStatus;
+  featured?: boolean;
+  publishedAt?: string | null;
+}
+
+export function validateFatwaInput(
+  raw: unknown,
+  requireCore: boolean
+): { ok: true; data: Partial<FatwaInput> } | { ok: false; error: string } {
+  if (!raw || typeof raw !== "object") {
+    return { ok: false, error: "Request body must be a JSON object." };
+  }
+  const obj = raw as Record<string, unknown>;
+  const out: Partial<FatwaInput> = {};
+
+  if (obj.fatwaNumber !== undefined) {
+    if (typeof obj.fatwaNumber !== "string" || !obj.fatwaNumber.trim() || obj.fatwaNumber.length > 60) {
+      return { ok: false, error: "Fatwa number is required (max 60 characters)." };
+    }
+    out.fatwaNumber = obj.fatwaNumber.trim();
+  } else if (requireCore) {
+    return { ok: false, error: "Fatwa number is required." };
+  }
+
+  if (obj.category !== undefined && typeof obj.category === "string") {
+    out.category = obj.category.trim() || "general";
+  }
+
+  if (obj.slug !== undefined && typeof obj.slug === "string") {
+    const clean = slugify(obj.slug);
+    if (clean) out.slug = clean;
+  }
+
+  const textKeys = ["questionTitleEn", "questionTitleUr", "questionTitleHi", "pdfUrl"] as const;
+  for (const k of textKeys) {
+    if (typeof obj[k] === "string") {
+      out[k] = (obj[k] as string).trim();
+    }
+  }
+
+  const htmlKeys = [
+    "questionEn",
+    "questionUr",
+    "questionHi",
+    "answerEn",
+    "answerUr",
+    "answerHi",
+    "arabicReferences",
+  ] as const;
+  for (const k of htmlKeys) {
+    if (typeof obj[k] === "string") {
+      out[k] = sanitizeHtml(obj[k] as string);
+    }
+  }
+
+  if (requireCore) {
+    const hasTitle = Boolean(out.questionTitleEn || out.questionTitleUr || out.questionTitleHi);
+    const hasAnswer = Boolean(out.answerEn || out.answerUr || out.answerHi);
+    if (!hasTitle || !hasAnswer) {
+      return { ok: false, error: "Provide at least one question title and detailed answer." };
+    }
+  }
+
+  if (obj.status !== undefined) {
+    if (obj.status !== "draft" && obj.status !== "published") {
+      return { ok: false, error: "status must be 'draft' or 'published'." };
+    }
+    out.status = obj.status;
+  }
+
+  if (typeof obj.featured === "boolean") {
+    out.featured = obj.featured;
+  }
+
+  if (obj.publishedAt !== undefined) {
+    if (obj.publishedAt === null || obj.publishedAt === "") {
+      out.publishedAt = null;
+    } else if (typeof obj.publishedAt === "string" && !Number.isNaN(Date.parse(obj.publishedAt))) {
+      out.publishedAt = new Date(obj.publishedAt).toISOString();
+    }
+  }
+
+  return { ok: true, data: out };
+}

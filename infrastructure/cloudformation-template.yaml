@@ -98,13 +98,13 @@ Resources:
         CorsRules:
           - AllowedHeaders:
               - "Content-Type"
-              - "Content-Length"
             AllowedMethods:
               - GET
               - HEAD
               - PUT
             AllowedOrigins:
               - !Ref AllowedOrigin
+              - !Sub "http://${FrontendBucketName}.s3-website.${AWS::Region}.amazonaws.com"
             MaxAge: 3600
       LifecycleConfiguration:
         Rules:
@@ -299,6 +299,7 @@ Resources:
       CorsConfiguration:
         AllowOrigins:
           - !Ref AllowedOrigin
+          - !Sub "http://${FrontendBucketName}.s3-website.${AWS::Region}.amazonaws.com"
         AllowMethods:
           - GET
           - POST
@@ -355,10 +356,9 @@ Resources:
       Principal: apigateway.amazonaws.com
       SourceArn: !Sub "arn:aws:execute-api:${AWS::Region}:${AWS::AccountId}:${HttpApi}/*"
 
-  # 8. Independent Cost Safeguard: $5/month AWS Budget with 50/80/100% Alerts
+  # 8. Independent Cost Safeguard: $5/month AWS Budget with 50/80/100% Alerts (email when provided)
   MonthlyCostBudget:
     Type: AWS::Budgets::Budget
-    Condition: HasBudgetEmail
     Properties:
       Budget:
         BudgetName: !Sub "${ProjectPrefix}-monthly-budget"
@@ -367,31 +367,33 @@ Resources:
         BudgetLimit:
           Amount: 5
           Unit: USD
-      NotificationsWithSubscribers:
-        - Notification:
-            NotificationType: ACTUAL
-            ComparisonOperator: GREATER_THAN
-            Threshold: 50
-            ThresholdType: PERCENTAGE
-          Subscribers:
-            - SubscriptionType: EMAIL
-              Address: !Ref BudgetAlertEmail
-        - Notification:
-            NotificationType: ACTUAL
-            ComparisonOperator: GREATER_THAN
-            Threshold: 80
-            ThresholdType: PERCENTAGE
-          Subscribers:
-            - SubscriptionType: EMAIL
-              Address: !Ref BudgetAlertEmail
-        - Notification:
-            NotificationType: FORECASTED
-            ComparisonOperator: GREATER_THAN
-            Threshold: 100
-            ThresholdType: PERCENTAGE
-          Subscribers:
-            - SubscriptionType: EMAIL
-              Address: !Ref BudgetAlertEmail
+      NotificationsWithSubscribers: !If
+        - HasBudgetEmail
+        - - Notification:
+              NotificationType: ACTUAL
+              ComparisonOperator: GREATER_THAN
+              Threshold: 50
+              ThresholdType: PERCENTAGE
+            Subscribers:
+              - SubscriptionType: EMAIL
+                Address: !Ref BudgetAlertEmail
+          - Notification:
+              NotificationType: ACTUAL
+              ComparisonOperator: GREATER_THAN
+              Threshold: 80
+              ThresholdType: PERCENTAGE
+            Subscribers:
+              - SubscriptionType: EMAIL
+                Address: !Ref BudgetAlertEmail
+          - Notification:
+              NotificationType: FORECASTED
+              ComparisonOperator: GREATER_THAN
+              Threshold: 100
+              ThresholdType: PERCENTAGE
+            Subscribers:
+              - SubscriptionType: EMAIL
+                Address: !Ref BudgetAlertEmail
+        - !Ref "AWS::NoValue"
 
 Outputs:
   FrontendWebsiteHttpEndpoint:

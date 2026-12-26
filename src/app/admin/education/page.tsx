@@ -1,18 +1,10 @@
 import React from "react";
-import { requireAdminPage } from "@/lib/auth";
 import { AdminShell } from "@/components/admin/AdminShell";
 import { ResourceManager } from "@/components/admin/ResourceManager";
 
-export const dynamic = "force-dynamic";
-
-export default async function AdminEducationPage() {
-  const admin = await requireAdminPage();
+export default function AdminEducationPage() {
   return (
-    <AdminShell
-      userName={admin.name}
-      userEmail={admin.email}
-      pageTitle="Education & Islamic Studies"
-    >
+    <AdminShell pageTitle="Education & Islamic Studies">
       <ResourceManager
         title="Education & Academic Credentials"
         subtitle="Manage university degrees and Islamic seminary qualifications."

@@ -9,7 +9,9 @@ import { createApp } from "./app";
 import type {
   ArticleRecord,
   ArticleStatus,
+  ContactInquiryRecord,
   ContentStore,
+  FatwaRecord,
   LambdaHttpEvent,
   LambdaHttpResponse,
   SecretProvider,
@@ -150,6 +152,154 @@ const dynamoStore: ContentStore = {
         Key: { PK: { S: `SLUG#${article.slug}` }, SK: { S: "META" } },
       },
     });
+  },
+
+  async getFatwaById(id) {
+    const res = await signedAwsJsonPost<{ Item?: Record<string, DynamoAttr> }>({
+      service: "dynamodb",
+      region: REGION,
+      target: "DynamoDB_20120810.GetItem",
+      payload: {
+        TableName: TABLE_NAME,
+        Key: { PK: { S: `FATWA#${id}` }, SK: { S: "META" } },
+      },
+    });
+    return (unwrapItem(res.Item)?.fatwa as FatwaRecord | undefined) ?? null;
+  },
+
+  async getFatwaBySlug(slug) {
+    const res = await signedAwsJsonPost<{ Item?: Record<string, DynamoAttr> }>({
+      service: "dynamodb",
+      region: REGION,
+      target: "DynamoDB_20120810.GetItem",
+      payload: {
+        TableName: TABLE_NAME,
+        Key: { PK: { S: `FATWA_SLUG#${slug}` }, SK: { S: "META" } },
+      },
+    });
+    const fatwaId = unwrapItem(res.Item)?.fatwaId as string | undefined;
+    if (!fatwaId) return null;
+    return dynamoStore.getFatwaById!(fatwaId);
+  },
+
+  async listFatwasByStatus(status: ArticleStatus, limit = 100) {
+    const res = await signedAwsJsonPost<{ Items?: Record<string, DynamoAttr>[] }>({
+      service: "dynamodb",
+      region: REGION,
+      target: "DynamoDB_20120810.Query",
+      payload: {
+        TableName: TABLE_NAME,
+        IndexName: "GSI1",
+        KeyConditionExpression: "GSI1PK = :pk",
+        ExpressionAttributeValues: { ":pk": { S: `FATWA#STATUS#${status}` } },
+        ScanIndexForward: false,
+        Limit: limit,
+      },
+    });
+    return (res.Items ?? [])
+      .map((raw) => unwrapItem(raw)?.fatwa as FatwaRecord | undefined)
+      .filter((f): f is FatwaRecord => Boolean(f));
+  },
+
+  async saveFatwa(fatwa, previousSlug) {
+    const sortTs = fatwa.publishedAt || fatwa.updatedAt;
+    await signedAwsJsonPost({
+      service: "dynamodb",
+      region: REGION,
+      target: "DynamoDB_20120810.PutItem",
+      payload: {
+        TableName: TABLE_NAME,
+        Item: {
+          PK: { S: `FATWA#${fatwa.id}` },
+          SK: { S: "META" },
+          GSI1PK: { S: `FATWA#STATUS#${fatwa.status}` },
+          GSI1SK: { S: `${sortTs}#${fatwa.id}` },
+          fatwa: toDynamoAttr(fatwa),
+        },
+      },
+    });
+    if (previousSlug && previousSlug !== fatwa.slug) {
+      await signedAwsJsonPost({
+        service: "dynamodb",
+        region: REGION,
+        target: "DynamoDB_20120810.DeleteItem",
+        payload: {
+          TableName: TABLE_NAME,
+          Key: { PK: { S: `FATWA_SLUG#${previousSlug}` }, SK: { S: "META" } },
+        },
+      });
+    }
+    await signedAwsJsonPost({
+      service: "dynamodb",
+      region: REGION,
+      target: "DynamoDB_20120810.PutItem",
+      payload: {
+        TableName: TABLE_NAME,
+        Item: {
+          PK: { S: `FATWA_SLUG#${fatwa.slug}` },
+          SK: { S: "META" },
+          fatwaId: { S: fatwa.id },
+        },
+      },
+    });
+  },
+
+  async deleteFatwa(fatwa) {
+    await signedAwsJsonPost({
+      service: "dynamodb",
+      region: REGION,
+      target: "DynamoDB_20120810.DeleteItem",
+      payload: {
+        TableName: TABLE_NAME,
+        Key: { PK: { S: `FATWA#${fatwa.id}` }, SK: { S: "META" } },
+      },
+    });
+    await signedAwsJsonPost({
+      service: "dynamodb",
+      region: REGION,
+      target: "DynamoDB_20120810.DeleteItem",
+      payload: {
+        TableName: TABLE_NAME,
+        Key: { PK: { S: `FATWA_SLUG#${fatwa.slug}` }, SK: { S: "META" } },
+      },
+    });
+  },
+
+  async saveInquiry(inquiry: ContactInquiryRecord) {
+    await signedAwsJsonPost({
+      service: "dynamodb",
+      region: REGION,
+      target: "DynamoDB_20120810.PutItem",
+      payload: {
+        TableName: TABLE_NAME,
+        Item: {
+          PK: { S: `INQUIRY#${inquiry.id}` },
+          SK: { S: "META" },
+          GSI1PK: { S: "INQUIRY#ALL" },
+          GSI1SK: { S: `${inquiry.createdAt}#${inquiry.id}` },
+          inquiry: toDynamoAttr(inquiry),
+        },
+      },
+    });
+  },
+
+  async listInquiries(limit = 50) {
+    const res = await signedAwsJsonPost<{ Items?: Record<string, DynamoAttr>[] }>({
+      service: "dynamodb",
+      region: REGION,
+      target: "DynamoDB_20120810.Query",
+      payload: {
+        TableName: TABLE_NAME,
+        IndexName: "GSI1",
+        KeyConditionExpression: "GSI1PK = :pk",
+        ExpressionAttributeValues: { ":pk": { S: "INQUIRY#ALL" } },
+        ScanIndexForward: false,
+        Limit: limit,
+      },
+    });
+    return (res.Items ?? [])
+      .map((raw) => unwrapItem(raw)?.inquiry as ContactInquiryRecord | undefined)
+      .filter((i): i is ContactInquiryRecord => Boolean(i));
   },
 
   async getSiteConfig() {

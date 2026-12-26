@@ -9,14 +9,21 @@ import {
 } from "./auth";
 import type {
   ArticleRecord,
+  ContactInquiryRecord,
   ContentStore,
+  FatwaRecord,
   LambdaHttpEvent,
   LambdaHttpResponse,
   SecretProvider,
   SiteConfigRecord,
   UploadUrlSigner,
 } from "./types";
-import { slugify, validateArticleInput, validateUploadRequest } from "./validators";
+import {
+  slugify,
+  validateArticleInput,
+  validateFatwaInput,
+  validateUploadRequest,
+} from "./validators";
 
 export interface AppDependencies {
   store: ContentStore;
@@ -153,6 +160,75 @@ export function createApp(deps: AppDependencies) {
       if (method === "GET" && path === "/api/site") {
         const config = await store.getSiteConfig();
         return jsonResponse(200, { config }, allowedOrigin);
+      }
+
+      if (method === "GET" && path === "/api/fatwas" && store.listFatwasByStatus) {
+        const qs = event.queryStringParameters ?? {};
+        const all = await store.listFatwasByStatus("published", 200);
+        const q = (qs.q || "").trim().toLowerCase();
+        const cat = (qs.category || "all").trim();
+        const num = (qs.number || "").trim().toLowerCase();
+        const limit = qs.limit ? Math.min(200, Math.max(1, Number(qs.limit))) : 200;
+
+        const filtered = all.filter((f) => {
+          if (cat !== "all" && f.category !== cat) return false;
+          if (num && !f.fatwaNumber.toLowerCase().includes(num)) return false;
+          if (q) {
+            const hay = [
+              f.fatwaNumber,
+              f.questionTitleEn,
+              f.questionTitleUr,
+              f.questionTitleHi,
+              f.questionEn,
+              f.questionUr,
+              f.questionHi,
+            ]
+              .join(" ")
+              .toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
+
+        return jsonResponse(200, { items: filtered.slice(0, limit) }, allowedOrigin);
+      }
+
+      if (method === "GET" && path.startsWith("/api/fatwas/") && store.getFatwaBySlug) {
+        const slug = decodeURIComponent(path.slice("/api/fatwas/".length));
+        const item = await store.getFatwaBySlug(slug);
+        if (!item || item.status !== "published") {
+          return jsonResponse(404, { error: "Fatwa not found." }, allowedOrigin);
+        }
+        return jsonResponse(200, { item }, allowedOrigin);
+      }
+
+      if (method === "POST" && path === "/api/contact" && store.saveInquiry) {
+        const body = parseJsonBody(event) as Record<string, unknown> | null;
+        const name = typeof body?.name === "string" ? body.name.trim() : "";
+        const subject = typeof body?.subject === "string" ? body.subject.trim() : "";
+        const message = typeof body?.message === "string" ? body.message.trim() : "";
+        const phone = typeof body?.phone === "string" ? body.phone.trim() : "";
+        const email = typeof body?.email === "string" ? body.email.trim() : "";
+
+        if (name.length < 2 || subject.length < 2 || message.length < 5) {
+          return jsonResponse(
+            400,
+            { error: "Please provide valid name, subject, and message." },
+            allowedOrigin
+          );
+        }
+
+        const inquiry: ContactInquiryRecord = {
+          id: crypto.randomUUID(),
+          name,
+          phone,
+          email,
+          subject,
+          message,
+          createdAt: new Date().toISOString(),
+        };
+        await store.saveInquiry(inquiry);
+        return jsonResponse(201, { submitted: true, id: inquiry.id }, allowedOrigin);
       }
 
       // 3. Protected Admin Routes
@@ -337,6 +413,114 @@ export function createApp(deps: AppDependencies) {
           };
           await store.saveSiteConfig(next);
           return jsonResponse(200, { config: next }, allowedOrigin);
+        }
+
+        // Fatwa CRUD endpoints for Admin Panel
+        if (method === "GET" && path === "/api/admin/fatwas" && store.listFatwasByStatus) {
+          const [published, drafts] = await Promise.all([
+            store.listFatwasByStatus("published", 100),
+            store.listFatwasByStatus("draft", 100),
+          ]);
+          const items = [...drafts, ...published].sort((a, b) =>
+            b.updatedAt.localeCompare(a.updatedAt)
+          );
+          return jsonResponse(200, { items }, allowedOrigin);
+        }
+
+        if (method === "GET" && path.startsWith("/api/admin/fatwas/") && store.getFatwaById) {
+          const id = decodeURIComponent(path.slice("/api/admin/fatwas/".length));
+          const item = await store.getFatwaById(id);
+          if (!item) return jsonResponse(404, { error: "Fatwa not found." }, allowedOrigin);
+          return jsonResponse(200, { item }, allowedOrigin);
+        }
+
+        if (method === "POST" && path === "/api/admin/fatwas" && store.saveFatwa) {
+          const validation = validateFatwaInput(parseJsonBody(event), true);
+          if (!validation.ok) return jsonResponse(400, { error: validation.error }, allowedOrigin);
+          const d = validation.data;
+          const now = new Date().toISOString();
+          const id = crypto.randomUUID();
+          const titleSrc = d.questionTitleEn || d.questionTitleUr || d.questionTitleHi || "verdict";
+          const baseSlug = d.slug || slugify(`fatwa-${d.fatwaNumber}-${titleSrc}`) || `fatwa-${id.slice(0, 8)}`;
+          const existingSlug = store.getFatwaBySlug ? await store.getFatwaBySlug(baseSlug) : null;
+          const slug = existingSlug ? `${baseSlug}-${id.slice(0, 6)}` : baseSlug;
+          const status = d.status ?? "draft";
+          const fatwa: FatwaRecord = {
+            id,
+            fatwaNumber: d.fatwaNumber!,
+            slug,
+            category: d.category ?? "general",
+            questionTitleEn: d.questionTitleEn ?? "",
+            questionTitleUr: d.questionTitleUr ?? "",
+            questionTitleHi: d.questionTitleHi ?? "",
+            questionEn: d.questionEn ?? "",
+            questionUr: d.questionUr ?? "",
+            questionHi: d.questionHi ?? "",
+            answerEn: d.answerEn ?? "",
+            answerUr: d.answerUr ?? "",
+            answerHi: d.answerHi ?? "",
+            arabicReferences: d.arabicReferences ?? "",
+            pdfUrl: d.pdfUrl ?? "",
+            status,
+            featured: Boolean(d.featured),
+            createdAt: now,
+            updatedAt: now,
+            publishedAt: status === "published" ? d.publishedAt ?? now : d.publishedAt ?? null,
+          };
+          await store.saveFatwa(fatwa);
+          return jsonResponse(201, { item: fatwa }, allowedOrigin);
+        }
+
+        if (method === "PATCH" && path.startsWith("/api/admin/fatwas/") && store.getFatwaById && store.saveFatwa) {
+          const id = decodeURIComponent(path.slice("/api/admin/fatwas/".length));
+          const existing = await store.getFatwaById(id);
+          if (!existing) return jsonResponse(404, { error: "Fatwa not found." }, allowedOrigin);
+          const validation = validateFatwaInput(parseJsonBody(event), false);
+          if (!validation.ok) return jsonResponse(400, { error: validation.error }, allowedOrigin);
+          const d = validation.data;
+          const now = new Date().toISOString();
+          const nextStatus = d.status ?? existing.status;
+          const nextPublishedAt =
+            d.publishedAt !== undefined
+              ? d.publishedAt
+              : nextStatus === "published" && !existing.publishedAt
+                ? now
+                : existing.publishedAt;
+          const updated: FatwaRecord = {
+            ...existing,
+            fatwaNumber: d.fatwaNumber ?? existing.fatwaNumber,
+            category: d.category ?? existing.category,
+            questionTitleEn: d.questionTitleEn ?? existing.questionTitleEn,
+            questionTitleUr: d.questionTitleUr ?? existing.questionTitleUr,
+            questionTitleHi: d.questionTitleHi ?? existing.questionTitleHi,
+            questionEn: d.questionEn ?? existing.questionEn,
+            questionUr: d.questionUr ?? existing.questionUr,
+            questionHi: d.questionHi ?? existing.questionHi,
+            answerEn: d.answerEn ?? existing.answerEn,
+            answerUr: d.answerUr ?? existing.answerUr,
+            answerHi: d.answerHi ?? existing.answerHi,
+            arabicReferences: d.arabicReferences ?? existing.arabicReferences,
+            pdfUrl: d.pdfUrl ?? existing.pdfUrl,
+            featured: d.featured ?? existing.featured,
+            status: nextStatus,
+            publishedAt: nextPublishedAt,
+            updatedAt: now,
+          };
+          await store.saveFatwa(updated, existing.slug);
+          return jsonResponse(200, { item: updated }, allowedOrigin);
+        }
+
+        if (method === "DELETE" && path.startsWith("/api/admin/fatwas/") && store.getFatwaById && store.deleteFatwa) {
+          const id = decodeURIComponent(path.slice("/api/admin/fatwas/".length));
+          const existing = await store.getFatwaById(id);
+          if (!existing) return jsonResponse(404, { error: "Fatwa not found." }, allowedOrigin);
+          await store.deleteFatwa(existing);
+          return jsonResponse(200, { deleted: true, id }, allowedOrigin);
+        }
+
+        if (method === "GET" && path === "/api/admin/inquiries" && store.listInquiries) {
+          const items = await store.listInquiries(100);
+          return jsonResponse(200, { items }, allowedOrigin);
         }
       }
 

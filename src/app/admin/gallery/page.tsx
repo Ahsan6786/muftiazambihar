@@ -1,18 +1,10 @@
 import React from "react";
-import { requireAdminPage } from "@/lib/auth";
 import { AdminShell } from "@/components/admin/AdminShell";
 import { ResourceManager } from "@/components/admin/ResourceManager";
 
-export const dynamic = "force-dynamic";
-
-export default async function AdminGalleryPage() {
-  const admin = await requireAdminPage();
+export default function AdminGalleryPage() {
   return (
-    <AdminShell
-      userName={admin.name}
-      userEmail={admin.email}
-      pageTitle="Historical Gallery"
-    >
+    <AdminShell pageTitle="Historical Gallery">
       <ResourceManager
         title="Historical Gallery & Scanned Documents"
         subtitle="Upload and curate historical photographs, recent photographs, and archival scanned documents."

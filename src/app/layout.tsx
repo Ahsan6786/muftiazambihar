@@ -1,5 +1,4 @@
 import type { Metadata, Viewport } from "next";
-import { headers } from "next/headers";
 import {
   Cormorant_Garamond,
   Source_Sans_3,
@@ -9,7 +8,7 @@ import {
   Noto_Sans_Devanagari,
   JetBrains_Mono,
 } from "next/font/google";
-import { DEFAULT_LOCALE, getDirection, isValidLocale, type Locale } from "@/i18n/config";
+import { DEFAULT_LOCALE, getDirection } from "@/i18n/config";
 import { ToastProvider } from "@/components/ui/ToastProvider";
 import { PwaProvider } from "@/components/pwa/PwaProvider";
 import "./globals.css";
@@ -96,14 +95,12 @@ export const viewport: Viewport = {
   interactiveWidget: "resizes-content",
 };
 
-export default async function RootLayout({
+export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const headerStore = await headers();
-  const headerLocale = headerStore.get("x-locale") ?? DEFAULT_LOCALE;
-  const locale: Locale = isValidLocale(headerLocale) ? headerLocale : DEFAULT_LOCALE;
+  const locale = DEFAULT_LOCALE;
   const dir = getDirection(locale);
 
   const fontVars = [

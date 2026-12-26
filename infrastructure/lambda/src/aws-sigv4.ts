@@ -126,7 +126,7 @@ export function createPresignedS3PutUrl(params: {
   credentials?: AwsCredentials;
   now?: Date;
 }): { uploadUrl: string; publicUrl: string } {
-  const { bucket, region, key, contentType, contentLength, expiresInSeconds } = params;
+  const { bucket, region, key, contentType, expiresInSeconds } = params;
   const creds = params.credentials ?? getEnvCredentials();
   const host = `${bucket}.s3.${region}.amazonaws.com`;
   const { amzDate, dateStamp } = formatAmzDates(params.now);
@@ -141,7 +141,7 @@ export function createPresignedS3PutUrl(params: {
     "X-Amz-Credential": `${creds.accessKeyId}/${scope}`,
     "X-Amz-Date": amzDate,
     "X-Amz-Expires": String(expiresInSeconds),
-    "X-Amz-SignedHeaders": "content-length;content-type;host",
+    "X-Amz-SignedHeaders": "content-type;host",
   };
   if (creds.sessionToken) {
     queryParams["X-Amz-Security-Token"] = creds.sessionToken;
@@ -152,13 +152,13 @@ export function createPresignedS3PutUrl(params: {
     .map((k) => `${encodeURIComponent(k)}=${encodeURIComponent(queryParams[k])}`)
     .join("&");
 
-  const canonicalHeaders = `content-length:${contentLength}\ncontent-type:${contentType}\nhost:${host}\n`;
+  const canonicalHeaders = `content-type:${contentType}\nhost:${host}\n`;
   const canonicalRequest = [
     "PUT",
     `/${encodedKey}`,
     canonicalQuery,
     canonicalHeaders,
-    "content-length;content-type;host",
+    "content-type;host",
     "UNSIGNED-PAYLOAD",
   ].join("\n");
 

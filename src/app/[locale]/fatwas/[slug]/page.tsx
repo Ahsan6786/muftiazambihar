@@ -2,10 +2,20 @@ import React from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import { isValidLocale, type Locale } from "@/i18n/config";
+import { isValidLocale, LOCALES, type Locale } from "@/i18n/config";
 import { formatArchiveDate, getDictionary, pickLocalized } from "@/i18n/utils";
-import { getPublishedFatwaBySlug } from "@/lib/queries";
+import { getPublishedFatwaBySlug, getPublishedFatwas } from "@/lib/queries";
 import { FatwaDetailClient } from "@/components/public/FatwaDetailClient";
+
+export async function generateStaticParams() {
+  const items = await getPublishedFatwas();
+  if (items.length === 0) {
+    return LOCALES.map((locale) => ({ locale, slug: "sample" }));
+  }
+  return LOCALES.flatMap((locale) =>
+    items.map((item) => ({ locale, slug: item.slug }))
+  );
+}
 
 export async function generateMetadata({
   params,

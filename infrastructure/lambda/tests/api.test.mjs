@@ -7,6 +7,9 @@ import { createPresignedS3PutUrl, fromDynamoAttr, toDynamoAttr } from "../dist/a
 function createInMemoryDeps(passwordPlain) {
   const articles = new Map();
   const slugIndex = new Map();
+  const fatwas = new Map();
+  const fatwaSlugIndex = new Map();
+  const inquiries = [];
   const rateLimits = new Map();
   let siteConfig = null;
 
@@ -50,6 +53,31 @@ function createInMemoryDeps(passwordPlain) {
       async deleteArticle(article) {
         articles.delete(article.id);
         slugIndex.delete(article.slug);
+      },
+      async getFatwaById(id) {
+        return fatwas.get(id) ?? null;
+      },
+      async getFatwaBySlug(slug) {
+        const id = fatwaSlugIndex.get(slug);
+        return id ? fatwas.get(id) ?? null : null;
+      },
+      async listFatwasByStatus(status) {
+        return [...fatwas.values()].filter((f) => f.status === status);
+      },
+      async saveFatwa(fatwa, previousSlug) {
+        if (previousSlug && previousSlug !== fatwa.slug) fatwaSlugIndex.delete(previousSlug);
+        fatwas.set(fatwa.id, fatwa);
+        fatwaSlugIndex.set(fatwa.slug, fatwa.id);
+      },
+      async deleteFatwa(fatwa) {
+        fatwas.delete(fatwa.id);
+        fatwaSlugIndex.delete(fatwa.slug);
+      },
+      async saveInquiry(inq) {
+        inquiries.push(inq);
+      },
+      async listInquiries() {
+        return inquiries;
       },
       async getSiteConfig() {
         return siteConfig;
@@ -171,7 +199,36 @@ test("Single-password login, rate limiting, article lifecycle, preview, and S3 u
   const delRes = await handle(req("DELETE", `/api/admin/articles/${created.id}`, undefined, token));
   assert.equal(delRes.statusCode, 200);
 
-  // 9. Rate limit enforces 429 after 10 bad login attempts
+  // 9. Fatwa publish + public search + contact inquiry
+  const fatwaCreate = await handle(
+    req(
+      "POST",
+      "/api/admin/fatwas",
+      {
+        fatwaNumber: "101",
+        category: "ibadat",
+        questionTitleEn: "Ruling on Witr Prayer",
+        questionEn: "<p>Question</p>",
+        answerEn: "<p>Answer</p>",
+        status: "published",
+      },
+      token
+    )
+  );
+  assert.equal(fatwaCreate.statusCode, 201);
+  const fatwaList = await handle(req("GET", "/api/fatwas"));
+  assert.equal(JSON.parse(fatwaList.body).items.length, 1);
+
+  const contactRes = await handle(
+    req("POST", "/api/contact", {
+      name: "Test Visitor",
+      subject: "Question",
+      message: "Please advise on timing.",
+    })
+  );
+  assert.equal(contactRes.statusCode, 201);
+
+  // 10. Rate limit enforces 429 after 10 bad login attempts
   for (let i = 0; i < 10; i++) {
     const res = await handle(req("POST", "/api/auth/login", { password: "bad" }, undefined, "203.0.113.99"));
     assert.equal(res.statusCode, 401);

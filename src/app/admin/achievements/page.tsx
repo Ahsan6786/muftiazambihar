@@ -1,18 +1,10 @@
 import React from "react";
-import { requireAdminPage } from "@/lib/auth";
 import { AdminShell } from "@/components/admin/AdminShell";
 import { ResourceManager } from "@/components/admin/ResourceManager";
 
-export const dynamic = "force-dynamic";
-
-export default async function AdminAchievementsPage() {
-  const admin = await requireAdminPage();
+export default function AdminAchievementsPage() {
   return (
-    <AdminShell
-      userName={admin.name}
-      userEmail={admin.email}
-      pageTitle="Achievements & Recognitions"
-    >
+    <AdminShell pageTitle="Achievements & Recognitions">
       <ResourceManager
         title="Achievements & Recognitions"
         subtitle="Manage verified scholarly honors, titles, and historic service milestones."

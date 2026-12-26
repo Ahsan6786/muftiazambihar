@@ -6,9 +6,10 @@ import { FATWA_CATEGORIES, type Locale } from "@/i18n/config";
 import { useToast } from "@/components/ui/ToastProvider";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { RichTextEditor } from "./RichTextEditor";
+import { apiFetch } from "@/lib/aws-api";
 
 interface FatwaRecord {
-  id: number;
+  id: string | number;
   fatwaNumber: string;
   slug: string;
   category: string;
@@ -46,7 +47,7 @@ type FatwaFormState = typeof EMPTY_FORM;
 const AUTOSAVE_KEY = "mab_fatwa_autosave_v1";
 
 interface SavedDraftPayload {
-  editingId: number | null;
+  editingId: string | number | null;
   activeLang: Locale;
   form: FatwaFormState;
   savedAt: number;
@@ -88,7 +89,7 @@ export function SimpleFatwaManager() {
   const [tab, setTab] = useState<"new" | "old">("new");
   const [items, setItems] = useState<FatwaRecord[]>([]);
   const [loading, setLoading] = useState(true);
-  const [editingId, setEditingId] = useState<number | null>(null);
+  const [editingId, setEditingId] = useState<string | number | null>(null);
   const [activeLang, setActiveLang] = useState<Locale>("en");
   const [form, setForm] = useState<FatwaFormState>(EMPTY_FORM);
   const [saving, setSaving] = useState(false);
@@ -116,7 +117,7 @@ export function SimpleFatwaManager() {
 
   const loadFatwas = useCallback(async () => {
     try {
-      const res = await fetch("/api/admin/fatwas");
+      const res = await apiFetch("/api/admin/fatwas");
       if (!res.ok) throw new Error("Failed to load fatwas");
       const data = (await res.json()) as { items?: FatwaRecord[] };
       const list = data.items ?? [];
@@ -145,7 +146,10 @@ export function SimpleFatwaManager() {
             if (mounted) {
               setForm({ ...EMPTY_FORM, ...parsed.form });
               setEditingId(
-                typeof parsed.editingId === "number" ? parsed.editingId : null
+                typeof parsed.editingId === "number" ||
+                  typeof parsed.editingId === "string"
+                  ? parsed.editingId
+                  : null
               );
               if (
                 parsed.activeLang === "en" ||
@@ -166,7 +170,7 @@ export function SimpleFatwaManager() {
       hydratedRef.current = true;
 
       try {
-        const res = await fetch("/api/admin/fatwas");
+        const res = await apiFetch("/api/admin/fatwas");
         if (!res.ok) throw new Error("Failed");
         const data = (await res.json()) as { items?: FatwaRecord[] };
         if (!mounted) return;
@@ -304,9 +308,8 @@ export function SimpleFatwaManager() {
         ? `/api/admin/fatwas/${editingId}`
         : "/api/admin/fatwas";
       const method = editingId ? "PATCH" : "POST";
-      const res = await fetch(endpoint, {
+      const res = await apiFetch(endpoint, {
         method,
-        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           ...form,
           status: targetStatus,
@@ -345,9 +348,8 @@ export function SimpleFatwaManager() {
   const toggleStatus = async (item: FatwaRecord) => {
     const next = item.status === "published" ? "draft" : "published";
     try {
-      const res = await fetch(`/api/admin/fatwas/${item.id}`, {
+      const res = await apiFetch(`/api/admin/fatwas/${item.id}`, {
         method: "PATCH",
-        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ status: next }),
       });
       if (!res.ok) throw new Error();
@@ -365,7 +367,7 @@ export function SimpleFatwaManager() {
     if (!deleteTarget) return;
     setDeleting(true);
     try {
-      const res = await fetch(`/api/admin/fatwas/${deleteTarget.id}`, {
+      const res = await apiFetch(`/api/admin/fatwas/${deleteTarget.id}`, {
         method: "DELETE",
       });
       if (!res.ok) throw new Error();

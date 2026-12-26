@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { useToast } from "@/components/ui/ToastProvider";
+import { apiFetch, setSessionToken } from "@/lib/aws-api";
 
 export default function AdminLoginPage() {
   const router = useRouter();
@@ -15,14 +16,16 @@ export default function AdminLoginPage() {
     e.preventDefault();
     setSubmitting(true);
     try {
-      const res = await fetch("/api/auth/login", {
+      const res = await apiFetch("/api/auth/login", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ password }),
       });
-      const data = (await res.json()) as { error?: string };
+      const data = (await res.json()) as { error?: string; token?: string };
       if (!res.ok) {
         throw new Error(data.error || "Sign in failed.");
+      }
+      if (data.token) {
+        setSessionToken(data.token);
       }
       showToast("Signed in to Admin Panel.", "success");
       router.push("/admin");

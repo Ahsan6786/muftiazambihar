@@ -26,24 +26,13 @@ export async function generateMetadata({
 
 export default async function FatwasPage({
   params,
-  searchParams,
 }: {
   params: Promise<{ locale: string }>;
-  searchParams: Promise<{ q?: string; category?: string; number?: string }>;
 }) {
-  const [{ locale }, sp] = await Promise.all([params, searchParams]);
+  const { locale } = await params;
   const loc: Locale = isValidLocale(locale) ? locale : "en";
   const dict = getDictionary(loc);
-
-  const q = sp.q ?? "";
-  const category = sp.category ?? "all";
-  const number = sp.number ?? "";
-
-  const fatwaList = await getPublishedFatwas({
-    q,
-    category,
-    fatwaNumber: number,
-  });
+  const fatwaList = await getPublishedFatwas();
 
   return (
     <div>
@@ -58,12 +47,11 @@ export default async function FatwasPage({
           locale={loc}
           dict={dict}
           initialFatwas={fatwaList}
-          initialQuery={q}
-          initialCategory={category}
-          initialNumber={number}
+          initialQuery=""
+          initialCategory="all"
+          initialNumber=""
         />
       </div>
     </div>
   );
 }
-

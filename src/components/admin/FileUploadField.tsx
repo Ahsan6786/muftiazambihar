@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import { Upload, FolderOpen, X, FileText, Music } from "lucide-react";
 import { useToast } from "@/components/ui/ToastProvider";
+import { apiFetch, uploadFileSmart } from "@/lib/aws-api";
 
 interface MediaAssetItem {
   id: number;
@@ -40,21 +41,8 @@ export function FileUploadField({
     if (!file) return;
     setUploading(true);
     try {
-      const form = new FormData();
-      form.append("file", file);
-      form.append("category", category);
-      const res = await fetch("/api/admin/upload", {
-        method: "POST",
-        body: form,
-      });
-      const data = (await res.json()) as {
-        asset?: MediaAssetItem;
-        error?: string;
-      };
-      if (!res.ok || !data.asset) {
-        throw new Error(data.error || "Upload failed");
-      }
-      onChange(data.asset.url);
+      const uploaded = await uploadFileSmart(file, category);
+      onChange(uploaded.url);
       showToast("File uploaded successfully.", "success");
     } catch (err) {
       showToast(
@@ -71,7 +59,7 @@ export function FileUploadField({
     setPickerOpen(true);
     setLoadingAssets(true);
     try {
-      const res = await fetch("/api/admin/media");
+      const res = await apiFetch("/api/admin/media");
       const data = (await res.json()) as { items?: MediaAssetItem[] };
       setAssets(data.items ?? []);
     } catch {

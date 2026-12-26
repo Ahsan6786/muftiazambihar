@@ -3,7 +3,6 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { isValidLocale, type Locale } from "@/i18n/config";
 import {
-  formatArchiveDate,
   getDictionary,
   localizeMetaValue,
   pickLocalized,
@@ -20,6 +19,7 @@ import {
 import { PortraitFrame } from "@/components/public/PortraitFrame";
 import { MediaShowcaseClient } from "@/components/public/MediaShowcaseClient";
 import { VideoPlayer } from "@/components/public/VideoPlayer";
+import { LiveFatwasHomeSection } from "@/components/public/LiveFatwasHomeSection";
 
 export async function generateMetadata({
   params,
@@ -253,48 +253,11 @@ export default async function HomePage({
             </Link>
           </div>
 
-          {latestFatwas.length > 0 ? (
-            <div className="divide-y divide-[#EAE7E0] border border-[#EAE7E0] bg-white overflow-hidden">
-              {latestFatwas.map((fatwa) => (
-                <Link
-                  key={fatwa.id}
-                  href={`/${loc}/fatwas/${fatwa.slug}`}
-                  className="block p-5 hover:bg-[#FAF9F6] transition-colors"
-                >
-                  <div className="flex flex-wrap items-center gap-2.5 text-xs mb-1.5">
-                    <span className="rounded-full font-mono-code px-2.5 py-0.5 border border-[#0F2F22]/25 text-[#0F2F22] bg-[#EEF4F1]">
-                      {dict.fatwas.fatwaNoLabel} {fatwa.fatwaNumber}
-                    </span>
-                    <span className="text-[#B59B6B] font-semibold uppercase tracking-wider">
-                      {dict.fatwas.categories[fatwa.category] || fatwa.category}
-                    </span>
-                    {fatwa.publishedAt && (
-                      <span className="text-[#7C847F]">
-                        {formatArchiveDate(fatwa.publishedAt, loc)}
-                      </span>
-                    )}
-                  </div>
-                  <h3 className="font-display text-lg sm:text-xl font-semibold text-[#141715]">
-                    {pickLocalized(
-                      fatwa as unknown as Record<string, unknown>,
-                      "questionTitle",
-                      loc
-                    )}
-                  </h3>
-                </Link>
-              ))}
-            </div>
-          ) : (
-            <div className="border border-[#EAE7E0] bg-white p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <p className="text-sm text-[#525B56]">{dict.fatwas.subtitle}</p>
-              <Link
-                href={`/${loc}/fatwas`}
-                className="btn-apple-primary btn-apple-sm shrink-0"
-              >
-                {dict.site.browseFatwas}
-              </Link>
-            </div>
-          )}
+          <LiveFatwasHomeSection
+            locale={loc}
+            dict={dict}
+            initialFatwas={latestFatwas}
+          />
         </div>
       </section>
 

@@ -1,18 +1,10 @@
 import React from "react";
-import { requireAdminPage } from "@/lib/auth";
 import { AdminShell } from "@/components/admin/AdminShell";
 import { ResourceManager } from "@/components/admin/ResourceManager";
 
-export const dynamic = "force-dynamic";
-
-export default async function AdminSpeechesPage() {
-  const admin = await requireAdminPage();
+export default function AdminSpeechesPage() {
   return (
-    <AdminShell
-      userName={admin.name}
-      userEmail={admin.email}
-      pageTitle="Speeches & Lectures"
-    >
+    <AdminShell pageTitle="Speeches & Lectures">
       <ResourceManager
         title="Speeches & Lectures"
         subtitle="Upload audio lectures, add video links, and publish speech transcripts or summaries."
