@@ -39,6 +39,10 @@ pushd "$ROOT_DIR" >/dev/null
 NEXT_EXPORT=true npm run build
 popd >/dev/null
 
+if [[ -d "${ROOT_DIR}/.next-export" && ! -d "${ROOT_DIR}/out" ]]; then
+  mv "${ROOT_DIR}/.next-export" "${ROOT_DIR}/out"
+fi
+
 test -f "${ROOT_DIR}/out/index.html"
 test -f "${ROOT_DIR}/out/en/index.html"
 test -f "${ROOT_DIR}/out/ur/index.html"

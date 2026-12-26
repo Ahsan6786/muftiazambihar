@@ -54,7 +54,8 @@ export async function signedAwsJsonPost<TResponse>(params: {
   const endpoint = `https://${host}/`;
   const body = JSON.stringify(payload);
   const { amzDate, dateStamp } = formatAmzDates();
-  const contentType = "application/x-amz-json-1.0";
+  const contentType =
+    service === "ssm" ? "application/x-amz-json-1.1" : "application/x-amz-json-1.0";
   const payloadHash = sha256Hex(body);
 
   const canonicalHeadersMap: Record<string, string> = {

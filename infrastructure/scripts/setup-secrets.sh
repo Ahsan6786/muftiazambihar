@@ -33,7 +33,12 @@ aws ssm put-parameter \
   --name "$ADMIN_PARAM" \
   --type SecureString \
   --value "$PASSWORD_HASH" \
-  --overwrite \
+  --overwrite
+
+aws ssm add-tags-to-resource \
+  --region "$REGION" \
+  --resource-type Parameter \
+  --resource-id "$ADMIN_PARAM" \
   --tags Key=Project,Value=Muftiazambihar Key=Environment,Value=Production Key=Owner,Value=IndependentWebsite
 
 aws ssm put-parameter \
@@ -41,7 +46,12 @@ aws ssm put-parameter \
   --name "$SESSION_PARAM" \
   --type SecureString \
   --value "$SESSION_SECRET" \
-  --overwrite \
+  --overwrite
+
+aws ssm add-tags-to-resource \
+  --region "$REGION" \
+  --resource-type Parameter \
+  --resource-id "$SESSION_PARAM" \
   --tags Key=Project,Value=Muftiazambihar Key=Environment,Value=Production Key=Owner,Value=IndependentWebsite
 
 echo "Isolated SSM SecureString parameters stored under /muftiazambihar/ in $REGION."

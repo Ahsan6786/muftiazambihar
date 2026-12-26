@@ -40,6 +40,9 @@ Parameters:
 
 Conditions:
   HasBudgetEmail: !Not [!Equals [!Ref BudgetAlertEmail, ""]]
+  HasCustomOrigin: !And
+    - !Not [!Equals [!Ref AllowedOrigin, ""]]
+    - !Not [!Equals [!Ref AllowedOrigin, !Sub "http://${FrontendBucketName}.s3-website.${AWS::Region}.amazonaws.com"]]
 
 Resources:
   # 1. Isolated Static Frontend Hosting Bucket
@@ -103,8 +106,11 @@ Resources:
               - HEAD
               - PUT
             AllowedOrigins:
-              - !Ref AllowedOrigin
               - !Sub "http://${FrontendBucketName}.s3-website.${AWS::Region}.amazonaws.com"
+              - !If
+                - HasCustomOrigin
+                - !Ref AllowedOrigin
+                - !Ref "AWS::NoValue"
             MaxAge: 3600
       LifecycleConfiguration:
         Rules:
@@ -298,8 +304,11 @@ Resources:
       ProtocolType: HTTP
       CorsConfiguration:
         AllowOrigins:
-          - !Ref AllowedOrigin
           - !Sub "http://${FrontendBucketName}.s3-website.${AWS::Region}.amazonaws.com"
+          - !If
+            - HasCustomOrigin
+            - !Ref AllowedOrigin
+            - !Ref "AWS::NoValue"
         AllowMethods:
           - GET
           - POST
