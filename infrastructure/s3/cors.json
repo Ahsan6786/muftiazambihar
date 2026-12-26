@@ -1,0 +1,8 @@
+[
+  {
+    "AllowedHeaders": ["Content-Type", "Content-Length"],
+    "AllowedMethods": ["GET", "HEAD", "PUT"],
+    "AllowedOrigins": ["http://localhost:3001"],
+    "MaxAgeSeconds": 3600
+  }
+]

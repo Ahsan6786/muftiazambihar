@@ -1,0 +1,103 @@
+# AWS Deployment Plan (Run Only After Explicit Authorization)
+
+> **PRE-DEPLOYMENT NOTICE:** Nothing in this plan has been executed against production AWS resources. Run these commands only after approving the architecture, HTTPS option, and frontend static-export adaptation.
+
+---
+
+## 1. Pre-Deployment State Verified in Account `597437436068` (`ap-south-1`)
+
+- **IAM Identity:** `arn:aws:iam::597437436068:user/ltc-production-admin`
+- **Existing Account Resources (Completely Untouched):**
+  - S3 Buckets: `life-awakening-media-2026`, `mitwpu-ltc-media-prod`, `mitwpultc-media`
+  - EC2 / RDS / Security Groups / IAM Roles: `life-transformation`, `life-awakening-server`, `life-awakening-db`, `ltc-production-db`, `life-awakening-ec2-role`, `LTC-EC2-S3-Role`
+  - Budget: `LTC-Production-Monthly-Budget` (`$100.0 USD`)
+- **Isolated Resource Namespace (`muftiazambihar-` Prefix, Tags: `Project=Muftiazambihar`, `Environment=Production`, `ManagedBy=CloudFormation`, `Owner=IndependentWebsite`):**
+  - CloudFormation Stack: `muftiazambihar-production`
+  - Frontend S3 Bucket: `muftiazambihar-frontend-597437436068`
+  - Media S3 Bucket: `muftiazambihar-media-597437436068`
+  - DynamoDB Table: `muftiazambihar-content`
+  - Lambda Function & API Gateway HTTP API: `muftiazambihar-api`
+  - IAM Execution Role: `muftiazambihar-lambda-execution-role`
+  - IAM Deployer Policy: `muftiazambihar-deployer-policy` (`infrastructure/iam/deployer-policy.json`)
+  - CloudWatch Log Group: `/aws/lambda/muftiazambihar-api` (7-day retention)
+  - AWS Budget: `muftiazambihar-monthly-budget` (`$5/month`)
+  - SSM Parameters: `/muftiazambihar/admin/password-hash`, `/muftiazambihar/admin/session-secret`
+
+---
+
+## 2. Deployment Sequence (When Authorized)
+
+### Step 1: Validate Local Prerequisites (Read-Only, Already Tested)
+```bash
+./infrastructure/scripts/validate-all.sh
+```
+
+### Step 2: Store Single Admin Password & Session Secret in SSM (`SecureString`)
+Prompts securely (password never stored in CloudFormation templates or shell files):
+```bash
+export DEPLOY_AUTHORIZED=YES
+export AWS_REGION=ap-south-1
+./infrastructure/scripts/setup-secrets.sh
+```
+
+### Step 3: Deploy CloudFormation Stack & Zero-Dependency Lambda Backend
+```bash
+export DEPLOY_AUTHORIZED=YES
+export AWS_REGION=ap-south-1
+export ALLOWED_ORIGIN="https://YOUR_CUSTOM_DOMAIN"
+export BUDGET_ALERT_EMAIL="your-billing-alert@example.com"
+./infrastructure/scripts/deploy-backend.sh
+```
+Record the printed `HttpApiEndpoint`, `MediaBucketHttpsEndpoint`, and `FrontendWebsiteHttpEndpoint` outputs.
+
+### Step 4: Seed Initial Site Config & Articles into DynamoDB
+Populate `CONFIG#SITE` (`siteProfile`, phones, Sitamarhi addresses) and any initial articles via `POST /api/admin/articles` or a one-time seed script targeting `muftiazambihar-content`.
+
+### Step 5: Adapt & Build Static Frontend (`./out`)
+Before syncing to S3, complete the frontend static adapter work:
+1. Point frontend data hooks and Admin Panel API base to `NEXT_PUBLIC_API_URL=<HttpApiEndpoint>`.
+2. Switch `next.config.ts` export profile (or static frontend build) so `out/` generates cleanly without server-only `headers()`/`proxy.ts` dependencies.
+3. Build static assets into `./out`.
+
+### Step 6: Upload Frontend Build to S3
+```bash
+export DEPLOY_AUTHORIZED=YES
+./infrastructure/scripts/deploy-frontend.sh
+```
+
+### Step 7: Configure HTTPS & Custom Domain DNS (Without CloudFront)
+Choose the approved HTTPS method:
+- **Option A (Cloudflare Free, `₹0/mo`):**
+  1. Point domain nameservers to Cloudflare Free.
+  2. Add `CNAME @` -> `<FrontendWebsiteHttpEndpoint>` (Proxied = ON, SSL mode = Flexible for static S3 website origin).
+  3. Add `CNAME api` -> `<HttpApiEndpoint host>` (or attach ACM certificate to API Gateway Custom Domain and set SSL = Full Strict).
+- **Option B (Pure AWS via API Gateway Custom Domain + ACM, `~₹30–₹100/mo`):**
+  1. Request free ACM certificate in `ap-south-1` for `yourdomain.com` and validate via DNS CNAME at your existing DNS provider.
+  2. Map API Gateway Custom Domain to your API/SSR Lambda and point your DNS `CNAME`/`ALIAS` to the API Gateway domain target.
+
+### Step 8: Post-Deploy Verification
+1. Verify HTTPS loads cleanly on custom domain.
+2. Test single-password login on `/admin/login`.
+3. Create draft article -> upload WebP image via presigned S3 PUT -> preview -> publish -> verify live -> unpublish -> delete.
+4. Confirm AWS Budget appears in Billing console with email alert active.
+
+---
+
+## 3. Environment Variables Required at Deploy Time
+
+| Variable | Where Used | Example Placeholder |
+| --- | --- | --- |
+| `AWS_REGION` | CLI scripts / Lambda | `ap-south-1` |
+| `ALLOWED_ORIGIN` | S3 CORS & API Gateway CORS | `https://yourdomain.com` |
+| `BUDGET_ALERT_EMAIL` | CloudFormation `$5/mo` Budget | `alerts@example.com` |
+| `NEXT_PUBLIC_API_URL` | Frontend build | `https://xxxx.execute-api.ap-south-1.amazonaws.com` |
+| `SSM_ADMIN_PASSWORD_PARAM` | Lambda env | `/muftiazambihar/admin/password-hash` |
+| `SSM_SESSION_SECRET_PARAM` | Lambda env | `/muftiazambihar/admin/session-secret` |
+
+---
+
+## 4. Rollback Strategy
+
+- **Backend Lambda Rollback:** Run `aws lambda update-function-code --function-name muftiazambihar-api` with the previous zip artifact or publish numbered Lambda versions.
+- **Frontend Rollback:** Keep the previous `./out` build tarball or re-sync previous build to `s3://muftiazambihar-frontend-597437436068`.
+- **Full Teardown (Zero Ongoing Cost, Isolated):** Empty `s3://muftiazambihar-frontend-597437436068` and `s3://muftiazambihar-media-597437436068`, run `aws cloudformation delete-stack --stack-name muftiazambihar-production --region ap-south-1`, and delete `/muftiazambihar/admin/password-hash` and `/muftiazambihar/admin/session-secret`. Never delete resources outside the `muftiazambihar-` prefix.

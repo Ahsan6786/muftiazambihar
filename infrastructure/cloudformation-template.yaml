@@ -1,0 +1,411 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: >
+  Isolated Serverless AWS Infrastructure for Nana's Website (Muftiazambihar) in ap-south-1 (Mumbai).
+  Namespace: muftiazambihar-* (completely isolated from SPANYX and other workloads in account 597437436068).
+  Excludes CloudFront, EC2, RDS, NAT Gateway, ELB, Docker, and Kubernetes.
+
+Parameters:
+  ProjectPrefix:
+    Type: String
+    Default: muftiazambihar
+    AllowedPattern: "^muftiazambihar$"
+  FrontendBucketName:
+    Type: String
+    Default: muftiazambihar-frontend-597437436068
+    AllowedPattern: "^muftiazambihar-[a-z0-9-]+$"
+    Description: Dedicated S3 bucket for static frontend hosting
+  MediaBucketName:
+    Type: String
+    Default: muftiazambihar-media-597437436068
+    AllowedPattern: "^muftiazambihar-[a-z0-9-]+$"
+    Description: Dedicated S3 bucket for uploaded photographs and media
+  AllowedOrigin:
+    Type: String
+    Default: "http://localhost:3001"
+    Description: Allowed CORS origin for API Gateway & S3 presigned uploads
+  SsmAdminPasswordParam:
+    Type: String
+    Default: "/muftiazambihar/admin/password-hash"
+    AllowedPattern: "^/muftiazambihar/.+$"
+    Description: Isolated SSM SecureString parameter storing salted scrypt hash of single admin password
+  SsmSessionSecretParam:
+    Type: String
+    Default: "/muftiazambihar/admin/session-secret"
+    AllowedPattern: "^/muftiazambihar/.+$"
+    Description: Isolated SSM SecureString parameter storing HMAC-SHA256 session signing key
+  BudgetAlertEmail:
+    Type: String
+    Default: ""
+    Description: Optional email for independent $5/month AWS Budget cost alerts
+
+Conditions:
+  HasBudgetEmail: !Not [!Equals [!Ref BudgetAlertEmail, ""]]
+
+Resources:
+  # 1. Isolated Static Frontend Hosting Bucket
+  FrontendBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: !Ref FrontendBucketName
+      WebsiteConfiguration:
+        IndexDocument: index.html
+        ErrorDocument: 404.html
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        IgnorePublicAcls: true
+        BlockPublicPolicy: false
+        RestrictPublicBuckets: false
+      OwnershipControls:
+        Rules:
+          - ObjectOwnership: BucketOwnerEnforced
+      Tags:
+        - Key: Project
+          Value: Muftiazambihar
+        - Key: Environment
+          Value: Production
+        - Key: ManagedBy
+          Value: CloudFormation
+        - Key: Owner
+          Value: IndependentWebsite
+
+  FrontendBucketPolicy:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref FrontendBucket
+      PolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Sid: PublicReadFrontendStaticAssetsOnly
+            Effect: Allow
+            Principal: "*"
+            Action: "s3:GetObject"
+            Resource: !Sub "arn:aws:s3:::${FrontendBucketName}/*"
+
+  # 2. Isolated Image & Media Storage Bucket (Private Admin Operations, Public Read on /public/* only)
+  MediaBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: !Ref MediaBucketName
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        IgnorePublicAcls: true
+        BlockPublicPolicy: false
+        RestrictPublicBuckets: false
+      OwnershipControls:
+        Rules:
+          - ObjectOwnership: BucketOwnerEnforced
+      CorsConfiguration:
+        CorsRules:
+          - AllowedHeaders:
+              - "Content-Type"
+              - "Content-Length"
+            AllowedMethods:
+              - GET
+              - HEAD
+              - PUT
+            AllowedOrigins:
+              - !Ref AllowedOrigin
+            MaxAge: 3600
+      LifecycleConfiguration:
+        Rules:
+          - Id: AbortIncompleteMultipartUploads
+            Status: Enabled
+            AbortIncompleteMultipartUpload:
+              DaysAfterInitiation: 1
+      Tags:
+        - Key: Project
+          Value: Muftiazambihar
+        - Key: Environment
+          Value: Production
+        - Key: ManagedBy
+          Value: CloudFormation
+        - Key: Owner
+          Value: IndependentWebsite
+
+  MediaBucketPolicy:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref MediaBucket
+      PolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Sid: PublicReadUploadedPublicImagesOnly
+            Effect: Allow
+            Principal: "*"
+            Action: "s3:GetObject"
+            Resource: !Sub "arn:aws:s3:::${MediaBucketName}/public/*"
+
+  # 3. Isolated Single-Table DynamoDB (On-Demand / Pay-Per-Request)
+  ContentTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: !Sub "${ProjectPrefix}-content"
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: PK
+          AttributeType: S
+        - AttributeName: SK
+          AttributeType: S
+        - AttributeName: GSI1PK
+          AttributeType: S
+        - AttributeName: GSI1SK
+          AttributeType: S
+      KeySchema:
+        - AttributeName: PK
+          KeyType: HASH
+        - AttributeName: SK
+          KeyType: RANGE
+      GlobalSecondaryIndexes:
+        - IndexName: GSI1
+          KeySchema:
+            - AttributeName: GSI1PK
+              KeyType: HASH
+            - AttributeName: GSI1SK
+              KeyType: RANGE
+          Projection:
+            ProjectionType: ALL
+      TimeToLiveSpecification:
+        AttributeName: ttl
+        Enabled: true
+      Tags:
+        - Key: Project
+          Value: Muftiazambihar
+        - Key: Environment
+          Value: Production
+        - Key: ManagedBy
+          Value: CloudFormation
+        - Key: Owner
+          Value: IndependentWebsite
+
+  # 4. Controlled-Retention CloudWatch Log Group (7 Days)
+  ApiLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub "/aws/lambda/${ProjectPrefix}-api"
+      RetentionInDays: 7
+      Tags:
+        - Key: Project
+          Value: Muftiazambihar
+        - Key: Environment
+          Value: Production
+        - Key: ManagedBy
+          Value: CloudFormation
+        - Key: Owner
+          Value: IndependentWebsite
+
+  # 5. Isolated Least-Privilege Execution Role for Lambda
+  BackendLambdaRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: !Sub "${ProjectPrefix}-lambda-execution-role"
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: lambda.amazonaws.com
+            Action: "sts:AssumeRole"
+      Policies:
+        - PolicyName: !Sub "${ProjectPrefix}-lambda-least-privilege"
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Sid: CloudWatchLogsWriteScoped
+                Effect: Allow
+                Action:
+                  - "logs:CreateLogStream"
+                  - "logs:PutLogEvents"
+                Resource: !Sub "arn:aws:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/lambda/${ProjectPrefix}-api:*"
+              - Sid: DynamoDbContentTableScoped
+                Effect: Allow
+                Action:
+                  - "dynamodb:GetItem"
+                  - "dynamodb:PutItem"
+                  - "dynamodb:UpdateItem"
+                  - "dynamodb:DeleteItem"
+                  - "dynamodb:Query"
+                Resource:
+                  - !GetAtt ContentTable.Arn
+                  - !Sub "${ContentTable.Arn}/index/GSI1"
+              - Sid: MediaBucketPresignAndDeleteScoped
+                Effect: Allow
+                Action:
+                  - "s3:PutObject"
+                  - "s3:GetObject"
+                  - "s3:DeleteObject"
+                Resource: !Sub "arn:aws:s3:::${MediaBucketName}/public/*"
+              - Sid: SsmSecretsReadScoped
+                Effect: Allow
+                Action:
+                  - "ssm:GetParameter"
+                  - "ssm:GetParameters"
+                Resource:
+                  - !Sub "arn:aws:ssm:${AWS::Region}:${AWS::AccountId}:parameter${SsmAdminPasswordParam}"
+                  - !Sub "arn:aws:ssm:${AWS::Region}:${AWS::AccountId}:parameter${SsmSessionSecretParam}"
+      Tags:
+        - Key: Project
+          Value: Muftiazambihar
+        - Key: Environment
+          Value: Production
+        - Key: ManagedBy
+          Value: CloudFormation
+        - Key: Owner
+          Value: IndependentWebsite
+
+  # 6. Isolated Backend API Lambda Function (arm64 Graviton2)
+  ApiLambdaFunction:
+    Type: AWS::Lambda::Function
+    DependsOn: ApiLogGroup
+    Properties:
+      FunctionName: !Sub "${ProjectPrefix}-api"
+      Runtime: nodejs20.x
+      Architectures:
+        - arm64
+      MemorySize: 256
+      Timeout: 10
+      Handler: index.handler
+      Role: !GetAtt BackendLambdaRole.Arn
+      Environment:
+        Variables:
+          TABLE_NAME: !Ref ContentTable
+          MEDIA_BUCKET: !Ref MediaBucketName
+          ALLOWED_ORIGIN: !Ref AllowedOrigin
+          SSM_ADMIN_PASSWORD_PARAM: !Ref SsmAdminPasswordParam
+          SSM_SESSION_SECRET_PARAM: !Ref SsmSessionSecretParam
+          MAX_IMAGE_BYTES: "5242880"
+      Code:
+        ZipFile: |
+          exports.handler = async () => ({
+            statusCode: 503,
+            headers: { "content-type": "application/json" },
+            body: JSON.stringify({ error: "Backend bundle not yet uploaded via deploy-backend.sh" }),
+          });
+      Tags:
+        - Key: Project
+          Value: Muftiazambihar
+        - Key: Environment
+          Value: Production
+        - Key: ManagedBy
+          Value: CloudFormation
+        - Key: Owner
+          Value: IndependentWebsite
+
+  # 7. Isolated API Gateway HTTP API (v2) with Rate Throttling
+  HttpApi:
+    Type: AWS::ApiGatewayV2::Api
+    Properties:
+      Name: !Sub "${ProjectPrefix}-api"
+      ProtocolType: HTTP
+      CorsConfiguration:
+        AllowOrigins:
+          - !Ref AllowedOrigin
+        AllowMethods:
+          - GET
+          - POST
+          - PATCH
+          - PUT
+          - DELETE
+          - OPTIONS
+        AllowHeaders:
+          - Content-Type
+          - Authorization
+        AllowCredentials: true
+        MaxAge: 3600
+      Tags:
+        Project: Muftiazambihar
+        Environment: Production
+        ManagedBy: CloudFormation
+        Owner: IndependentWebsite
+
+  HttpApiIntegration:
+    Type: AWS::ApiGatewayV2::Integration
+    Properties:
+      ApiId: !Ref HttpApi
+      IntegrationType: AWS_PROXY
+      IntegrationUri: !GetAtt ApiLambdaFunction.Arn
+      PayloadFormatVersion: "2.0"
+
+  HttpApiDefaultRoute:
+    Type: AWS::ApiGatewayV2::Route
+    Properties:
+      ApiId: !Ref HttpApi
+      RouteKey: "$default"
+      Target: !Sub "integrations/${HttpApiIntegration}"
+
+  HttpApiStage:
+    Type: AWS::ApiGatewayV2::Stage
+    Properties:
+      ApiId: !Ref HttpApi
+      StageName: "$default"
+      AutoDeploy: true
+      DefaultRouteSettings:
+        ThrottlingBurstLimit: 50
+        ThrottlingRateLimit: 25
+      Tags:
+        Project: Muftiazambihar
+        Environment: Production
+        ManagedBy: CloudFormation
+        Owner: IndependentWebsite
+
+  LambdaInvokePermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !Ref ApiLambdaFunction
+      Action: "lambda:InvokeFunction"
+      Principal: apigateway.amazonaws.com
+      SourceArn: !Sub "arn:aws:execute-api:${AWS::Region}:${AWS::AccountId}:${HttpApi}/*"
+
+  # 8. Independent Cost Safeguard: $5/month AWS Budget with 50/80/100% Alerts
+  MonthlyCostBudget:
+    Type: AWS::Budgets::Budget
+    Condition: HasBudgetEmail
+    Properties:
+      Budget:
+        BudgetName: !Sub "${ProjectPrefix}-monthly-budget"
+        BudgetType: COST
+        TimeUnit: MONTHLY
+        BudgetLimit:
+          Amount: 5
+          Unit: USD
+      NotificationsWithSubscribers:
+        - Notification:
+            NotificationType: ACTUAL
+            ComparisonOperator: GREATER_THAN
+            Threshold: 50
+            ThresholdType: PERCENTAGE
+          Subscribers:
+            - SubscriptionType: EMAIL
+              Address: !Ref BudgetAlertEmail
+        - Notification:
+            NotificationType: ACTUAL
+            ComparisonOperator: GREATER_THAN
+            Threshold: 80
+            ThresholdType: PERCENTAGE
+          Subscribers:
+            - SubscriptionType: EMAIL
+              Address: !Ref BudgetAlertEmail
+        - Notification:
+            NotificationType: FORECASTED
+            ComparisonOperator: GREATER_THAN
+            Threshold: 100
+            ThresholdType: PERCENTAGE
+          Subscribers:
+            - SubscriptionType: EMAIL
+              Address: !Ref BudgetAlertEmail
+
+Outputs:
+  FrontendWebsiteHttpEndpoint:
+    Description: S3 static website HTTP endpoint (use Cloudflare Free or API Gateway Custom Domain + ACM for HTTPS)
+    Value: !GetAtt FrontendBucket.WebsiteURL
+  MediaBucketHttpsEndpoint:
+    Description: S3 media bucket native HTTPS base URL
+    Value: !Sub "https://${MediaBucketName}.s3.${AWS::Region}.amazonaws.com"
+  HttpApiEndpoint:
+    Description: API Gateway HTTP API native HTTPS endpoint
+    Value: !GetAtt HttpApi.ApiEndpoint
+  DynamoDbTableName:
+    Description: Isolated DynamoDB table name
+    Value: !Ref ContentTable
+  LambdaFunctionName:
+    Description: Isolated Lambda function name
+    Value: !Ref ApiLambdaFunction

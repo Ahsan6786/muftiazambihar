@@ -1,0 +1,70 @@
+{
+  "TableName": "muftiazambihar-content",
+  "BillingMode": "PAY_PER_REQUEST",
+  "Tags": [
+    { "Key": "Project", "Value": "Muftiazambihar" },
+    { "Key": "Environment", "Value": "Production" },
+    { "Key": "ManagedBy", "Value": "CloudFormation" },
+    { "Key": "Owner", "Value": "IndependentWebsite" }
+  ],
+  "AttributeDefinitions": [
+    { "AttributeName": "PK", "AttributeType": "S" },
+    { "AttributeName": "SK", "AttributeType": "S" },
+    { "AttributeName": "GSI1PK", "AttributeType": "S" },
+    { "AttributeName": "GSI1SK", "AttributeType": "S" }
+  ],
+  "KeySchema": [
+    { "AttributeName": "PK", "KeyType": "HASH" },
+    { "AttributeName": "SK", "KeyType": "RANGE" }
+  ],
+  "GlobalSecondaryIndexes": [
+    {
+      "IndexName": "GSI1",
+      "KeySchema": [
+        { "AttributeName": "GSI1PK", "KeyType": "HASH" },
+        { "AttributeName": "GSI1SK", "KeyType": "RANGE" }
+      ],
+      "Projection": { "ProjectionType": "ALL" }
+    }
+  ],
+  "TimeToLiveSpecification": {
+    "Enabled": true,
+    "AttributeName": "ttl"
+  },
+  "EntityAccessPatterns": {
+    "ArticleItem": {
+      "PK": "ARTICLE#<id>",
+      "SK": "META",
+      "GSI1PK": "ARTICLE#STATUS#<draft|published>",
+      "GSI1SK": "<publishedAt_or_updatedAt_iso>#<id>",
+      "Fields": [
+        "id",
+        "title",
+        "slug",
+        "description",
+        "content",
+        "featuredImage",
+        "images",
+        "status",
+        "createdAt",
+        "updatedAt",
+        "publishedAt"
+      ]
+    },
+    "SlugLookupItem": {
+      "PK": "SLUG#<slug>",
+      "SK": "META",
+      "Fields": ["articleId", "status", "slug"]
+    },
+    "SiteSettingsItem": {
+      "PK": "CONFIG#SITE",
+      "SK": "META",
+      "Fields": ["profile", "contact", "updatedAt"]
+    },
+    "LoginRateLimitItem": {
+      "PK": "RATELIMIT#<ip>",
+      "SK": "LOGIN",
+      "Fields": ["count", "windowStart", "ttl"]
+    }
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "CloudWatchLogsWriteScoped",
+      "Effect": "Allow",
+      "Action": [
+        "logs:CreateLogStream",
+        "logs:PutLogEvents"
+      ],
+      "Resource": "arn:aws:logs:ap-south-1:597437436068:log-group:/aws/lambda/muftiazambihar-api:*"
+    },
+    {
+      "Sid": "DynamoDbContentTableScoped",
+      "Effect": "Allow",
+      "Action": [
+        "dynamodb:GetItem",
+        "dynamodb:PutItem",
+        "dynamodb:UpdateItem",
+        "dynamodb:DeleteItem",
+        "dynamodb:Query"
+      ],
+      "Resource": [
+        "arn:aws:dynamodb:ap-south-1:597437436068:table/muftiazambihar-content",
+        "arn:aws:dynamodb:ap-south-1:597437436068:table/muftiazambihar-content/index/GSI1"
+      ]
+    },
+    {
+      "Sid": "MediaBucketPresignAndDeleteScoped",
+      "Effect": "Allow",
+      "Action": [
+        "s3:PutObject",
+        "s3:GetObject",
+        "s3:DeleteObject"
+      ],
+      "Resource": "arn:aws:s3:::muftiazambihar-media-597437436068/public/*"
+    },
+    {
+      "Sid": "SsmSecretsReadScoped",
+      "Effect": "Allow",
+      "Action": [
+        "ssm:GetParameter",
+        "ssm:GetParameters"
+      ],
+      "Resource": [
+        "arn:aws:ssm:ap-south-1:597437436068:parameter/muftiazambihar/admin/password-hash",
+        "arn:aws:ssm:ap-south-1:597437436068:parameter/muftiazambihar/admin/session-secret"
+      ]
+    }
+  ]
+}
