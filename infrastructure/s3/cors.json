@@ -2,7 +2,11 @@
   {
     "AllowedHeaders": ["Content-Type", "Content-Length"],
     "AllowedMethods": ["GET", "HEAD", "PUT"],
-    "AllowedOrigins": ["http://localhost:3001"],
+    "AllowedOrigins": [
+      "https://muftiazambihar.online",
+      "https://www.muftiazambihar.online",
+      "http://muftiazambihar-frontend-728709252507.s3-website.ap-south-1.amazonaws.com"
+    ],
     "MaxAgeSeconds": 3600
   }
 ]

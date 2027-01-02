@@ -5,6 +5,7 @@ import type { Metadata } from "next";
 import { isValidLocale, LOCALES, type Locale } from "@/i18n/config";
 import { formatArchiveDate, getDictionary, pickLocalized } from "@/i18n/utils";
 import { getPublishedFatwaBySlug, getPublishedFatwas } from "@/lib/queries";
+import { buildEntityMetadata } from "@/lib/seo";
 import { FatwaDetailClient } from "@/components/public/FatwaDetailClient";
 
 export async function generateStaticParams() {
@@ -25,21 +26,35 @@ export async function generateMetadata({
   const { locale, slug } = await params;
   const loc: Locale = isValidLocale(locale) ? locale : "en";
   const fatwa = await getPublishedFatwaBySlug(slug);
-  if (!fatwa) return { title: "Fatwa Not Found" };
+  if (!fatwa) {
+    return buildEntityMetadata({
+      locale: loc,
+      rawTitle: "Fatwa Archive Item",
+      rawDescription:
+        "Fatwa item from the official scholarly archive of Mufti Muhammad Sanaullah Khan Sanaul Quadri in Sitamarhi, Bihar.",
+      path: `fatwas/${slug}`,
+    });
+  }
 
-  const title =
-    fatwa.metaTitle ||
-    `Fatwa #${fatwa.fatwaNumber}: ${pickLocalized(
-      fatwa as unknown as Record<string, unknown>,
-      "questionTitle",
-      loc
-    )}`;
-  return {
-    title,
-    description: fatwa.metaDescription || title,
-    robots: fatwa.noIndex ? { index: false, follow: false } : undefined,
-    openGraph: fatwa.ogImage ? { images: [{ url: fatwa.ogImage }] } : undefined,
-  };
+  const questionTitle = pickLocalized(
+    fatwa as unknown as Record<string, unknown>,
+    "questionTitle",
+    loc
+  );
+  const title = fatwa.metaTitle || `Fatwa #${fatwa.fatwaNumber}: ${questionTitle}`;
+  const desc =
+    fatwa.metaDescription ||
+    `Fatwa #${fatwa.fatwaNumber} (${questionTitle}) by Mufti Muhammad Sanaullah Khan Sanaul Quadri, Mufti-Azam-e-Bihar, Sitamarhi.`;
+  return buildEntityMetadata({
+    locale: loc,
+    rawTitle: title,
+    rawDescription: desc,
+    path: `fatwas/${slug}`,
+    imageUrl: fatwa.ogImage,
+    noIndex: fatwa.noIndex,
+    type: "article",
+    publishedTime: fatwa.publishedAt ? fatwa.publishedAt.toISOString() : undefined,
+  });
 }
 
 export default async function FatwaDetailPage({

@@ -36,7 +36,28 @@ export interface AppDependencies {
 const LOGIN_WINDOW_SECONDS = 900; // 15 min
 const LOGIN_MAX_ATTEMPTS = 10;
 
-function jsonResponse(
+function resolveAllowedOrigin(
+  allowedOriginConfig: string,
+  requestOrigin?: string
+): string {
+  const candidates = allowedOriginConfig
+    .split(",")
+    .map((s) => s.trim())
+    .filter(Boolean);
+  if (candidates.length === 0) {
+    candidates.push("https://muftiazambihar.online");
+  }
+  const normalizedRequest = requestOrigin?.trim().replace(/\/+$/, "");
+  if (normalizedRequest) {
+    const matched = candidates.find(
+      (origin) => origin.replace(/\/+$/, "") === normalizedRequest
+    );
+    if (matched) return matched;
+  }
+  return candidates[0];
+}
+
+function buildJsonResponse(
   statusCode: number,
   body: unknown,
   allowedOrigin: string,
@@ -50,6 +71,7 @@ function jsonResponse(
       "access-control-allow-credentials": "true",
       "access-control-allow-methods": "GET,POST,PATCH,PUT,DELETE,OPTIONS",
       "access-control-allow-headers": "Content-Type,Authorization",
+      vary: "Origin",
       "x-content-type-options": "nosniff",
       "cache-control": "no-store",
     },
@@ -84,6 +106,14 @@ export function createApp(deps: AppDependencies) {
     const method = (event.requestContext?.http?.method ?? "GET").toUpperCase();
     const path = (event.rawPath || event.requestContext?.http?.path || "/").replace(/\/+$/, "") || "/";
     const sourceIp = event.requestContext?.http?.sourceIp || "unknown";
+    const requestOrigin = event.headers?.origin || event.headers?.Origin;
+    const activeOrigin = resolveAllowedOrigin(allowedOrigin, requestOrigin);
+    const jsonResponse = (
+      statusCode: number,
+      body: unknown,
+      _origin?: string,
+      cookies?: string[]
+    ) => buildJsonResponse(statusCode, body, activeOrigin, cookies);
 
     if (method === "OPTIONS") {
       return jsonResponse(204, {}, allowedOrigin);

@@ -604,135 +604,158 @@ async function seed() {
     {
       pageKey: "home",
       slug: "",
-      metaTitleEn: "Mufti Muhammad Sanaullah Khan Sanaul Quadri — Official Website",
-      metaTitleUr: "مفتی محمد ثناء اللہ خان ثناء القادری — سرکاری ویب سائٹ",
-      metaTitleHi: "मुफ़्ती मुहम्मद सनाउल्लाह ख़ान सनाउल क़ादरी — आधिकारिक वेबसाइट",
+      metaTitleEn: "Mufti Sanaullah Khan — Mufti-Azam-e-Bihar | Official Site",
+      metaTitleUr: "مفتی محمد ثناء اللہ خان — مفتیِ اعظم بہار | ویب سائٹ",
+      metaTitleHi: "मुफ़्ती सनाउल्लाह ख़ान — मुफ़्ती-ए-आज़म-ए-बिहार",
       metaDescriptionEn:
-        "Official website and scholarly archive of Mufti-Azam-e-Bihar, Mufti Muhammad Sanaullah Khan Sanaul Quadri (Sitamarhi, Bihar).",
+        "Official archive of Maulana Mufti Muhammad Sanaullah Khan Sanaul Quadri (Mufti-Azam-e-Bihar), Sitamarhi, Bihar: Fatwas since 1982, books & biography.",
       metaDescriptionUr:
-        "مفتیِ اعظم بہار مفتی محمد ثناء اللہ خان ثناء القادری (سیتامڑھی، بہار) کی سرکاری ویب سائٹ اور علمی آرکائیو۔",
+        "مفتیِ اعظم بہار مفتی محمد ثناء اللہ خان ثناء القادری (سیتامڑھی، بہار) کی سرکاری ویب سائٹ، ۱۹۸۲ء سے جاری فتاویٰ، کتب اور سوانح حیات کا مستند علمی آرکائیو۔",
       metaDescriptionHi:
-        "मुफ़्ती-ए-आज़म-ए-बिहार मुफ़्ती मुहम्मद सनाउल्लाह ख़ान सनाउल क़ादरी (सीतामढ़ी, बिहार) की आधिकारिक वेबसाइट।",
+        "सीतामढ़ी, बिहार के प्रमुख इस्लामी विद्वान मुफ़्ती मुहम्मद सनाउल्लाह ख़ान सनाउल क़ादरी (मुफ़्ती-ए-आज़म-ए-बिहार) की आधिकारिक वेबसाइट, १९८२ से फ़तवे एवं पुस्तकें।",
     },
     {
       pageKey: "biography",
       slug: "biography",
-      metaTitleEn: "Biography — Mufti Muhammad Sanaullah Khan Sanaul Quadri",
-      metaTitleUr: "سوانح حیات — مفتی محمد ثناء اللہ خان ثناء القادری",
-      metaTitleHi: "जीवन परिचय — मुफ़्ती मुहम्मद सनाउल्लाह ख़ान सनाउल क़ादरी",
+      metaTitleEn: "Biography | Mufti Muhammad Sanaullah Khan, Bihar",
+      metaTitleUr: "سوانح حیات | مفتی محمد ثناء اللہ خان، سیتامڑھی بہار",
+      metaTitleHi: "जीवन परिचय | मुफ़्ती मुहम्मद सनाउल्लाह ख़ान, बिहार",
       metaDescriptionEn:
-        "Biography and scholarly life of Mufti Muhammad Sanaullah Khan Sanaul Quadri.",
+        "Verified biography, honorific titles, and scholarly legacy of Mufti Muhammad Sanaullah Khan Sanaul Quadri (Mufti-Azam-e-Bihar) of Sitamarhi, Bihar.",
       metaDescriptionUr:
-        "مفتیِ اعظم بہار مفتی محمد ثناء اللہ خان ثناء القادری کی سوانح حیات۔",
+        "مفتیِ اعظم بہار مفتی محمد ثناء اللہ خان ثناء القادری کی مستند سوانح حیات، القابات اور سیتامڑھی، بہار میں دینی و علمی خدمات کا جامع تعارف و تفصیل۔",
       metaDescriptionHi:
-        "मुफ़्ती-ए-आज़म-ए-बिहार मुफ़्ती मुहम्मद सनाउल्लाह ख़ान सनाउल क़ादरी का जीवन परिचय।",
+        "सीतामढ़ी, बिहार के मुफ़्ती-ए-आज़म-ए-बिहार मुफ़्ती मुहम्मद सनाउल्लाह ख़ान सनाउल क़ादरी का प्रमाणित जीवन परिचय, उपाधियाँ एवं विद्वत्तापूर्ण विरासत।",
     },
     {
       pageKey: "education",
       slug: "education",
-      metaTitleEn: "Education & Islamic Studies — Mufti Muhammad Sanaullah Khan",
-      metaTitleUr: "تعلیم اور علومِ اسلامیہ — مفتی محمد ثناء اللہ خان",
-      metaTitleHi: "शिक्षा एवं इस्लामी अध्ययन — मुफ़्ती मुहम्मद सनाउल्लाह ख़ान",
+      metaTitleEn: "Education & Islamic Studies | Mufti Sanaullah Khan",
+      metaTitleUr: "تعلیم و اسنادِ فضیلت | مفتی محمد ثناء اللہ خان، بہار",
+      metaTitleHi: "शिक्षा व इस्लामी अध्ययन | मुफ़्ती सनाउल्लाह ख़ान",
       metaDescriptionEn:
-        "B.A. (History) from Delhi University, Aalim, and Mufti qualifications.",
-      metaDescriptionUr: "دہلی یونیورسٹی سے بی اے، عالم اور مفتی کی علمی اسناد۔",
-      metaDescriptionHi: "दिल्ली विश्वविद्यालय से बी.ए., आलिम और मुफ़्ती की योग्यताएँ।",
+        "Academic qualifications of Mufti Muhammad Sanaullah Khan: B.A. (History) from Delhi University, Aalim, and Mufti Islamic jurisprudence credentials.",
+      metaDescriptionUr:
+        "مفتی محمد ثناء اللہ خان ثناء القادری کی علمی و دینی اسناد: دہلی یونیورسٹی سے بی اے (ہسٹری)، عالم اور مفتی کی تکمیل اور فقہی تربیت کی تفصیل۔",
+      metaDescriptionHi:
+        "मुफ़्ती मुहम्मद सनाउल्लाह ख़ान सनाउल क़ादरी की शैक्षणिक योग्यताएँ: दिल्ली विश्वविद्यालय से बी.ए. (इतिहास), आलिम और मुफ़्ती की उपाधियों का विवरण।",
     },
     {
       pageKey: "teachers",
       slug: "teachers",
-      metaTitleEn: "Teachers & Institutions — Mufti Muhammad Sanaullah Khan",
-      metaTitleUr: "اساتذہ اور علمی ادارے — مفتی محمد ثناء اللہ خان",
-      metaTitleHi: "शिक्षक एवं संस्थान — मुफ़्ती मुहम्मद सनाउल्लाह ख़ान",
+      metaTitleEn: "Teachers & Institutions | Mufti Sanaullah Khan",
+      metaTitleUr: "اساتذہ و علمی ادارے | مفتی محمد ثناء اللہ خان، بہار",
+      metaTitleHi: "शिक्षक एवं संस्थान | मुफ़्ती सनाउल्लाह ख़ान, बिहार",
       metaDescriptionEn:
-        "Respected teachers of Mufti Muhammad Sanaullah Khan Sanaul Quadri.",
-      metaDescriptionUr: "مفتی صاحب کے اساتذۂ کرام کا تذکرہ۔",
-      metaDescriptionHi: "मुफ़्ती साहब के सम्मानित शिक्षक एवं गुरुजन।",
+        "Respected teachers of Mufti Muhammad Sanaullah Khan Sanaul Quadri in Pupri, Marpa, and Sitamarhi, Bihar, who shaped his Islamic scholarly training.",
+      metaDescriptionUr:
+        "پپری، مرپا اور سیتامڑھی بہار میں مفتی محمد ثناء اللہ خان ثناء القادری کے معزز اساتذہ کرام کا تذکرہ جن سے آپ نے علمی و دینی فیض حاصل فرمایا۔",
+      metaDescriptionHi:
+        "पुपरी, मरपा और सीतामढ़ी, बिहार में मुफ़्ती मुहम्मद सनाउल्लाह ख़ान सनाउल क़ादरी के सम्मानित उस्ताद एवं शिक्षकगण जिनसे उन्होंने इल्म हासिल किया।",
     },
     {
       pageKey: "services",
       slug: "services",
-      metaTitleEn: "Religious Services — Mufti-Azam-e-Bihar",
-      metaTitleUr: "دینی خدمات — مفتیِ اعظم بہار",
-      metaTitleHi: "धार्मिक सेवाएँ — मुफ़्ती-ए-आज़म-ए-बिहार",
+      metaTitleEn: "Religious & Fatwa Services | Mufti-Azam-e-Bihar",
+      metaTitleUr: "دینی و شرعی خدمات | مفتیِ اعظم بہار، سیتامڑھی",
+      metaTitleHi: "धार्मिक व फ़तवा सेवाएँ | मुफ़्ती-ए-आज़म-ए-बिहार",
       metaDescriptionEn:
-        "Fatwa services since 1982 and spiritual guidance.",
-      metaDescriptionUr: "۱۹۸۲ء سے فتاویٰ اور دینی رہنمائی کی خدمات۔",
-      metaDescriptionHi: "१९८२ से फ़तवा और आध्यात्मिक मार्गदर्शन की सेवाएँ।",
+        "Religious guidance, spiritual mentorship, and Fatwa services rendered since 1982 by Mufti Muhammad Sanaullah Khan Sanaul Quadri in Sitamarhi, Bihar.",
+      metaDescriptionUr:
+        "۱۹۸۲ء سے سیتامڑھی، بہار میں مفتی محمد ثناء اللہ خان ثناء القادری کی جانب سے انجام دی جانے والی فتاویٰ نویسی، دینی رہنمائی اور اصلاحی خدمات۔",
+      metaDescriptionHi:
+        "१९८२ से सीतामढ़ी, बिहार में मुफ़्ती मुहम्मद सनाउल्लाह ख़ान सनाउल क़ादरी द्वारा प्रदान की जा रही फ़तवा, धार्मिक एवं आध्यात्मिक मार्गदर्शन सेवाएँ।",
     },
     {
       pageKey: "fatwas",
       slug: "fatwas",
-      metaTitleEn: "Fatwa Collection — Mufti-Azam-e-Bihar",
-      metaTitleUr: "فتاویٰ کا ذخیرہ — مفتیِ اعظم بہار",
-      metaTitleHi: "फ़तवा संग्रह — मुफ़्ती-ए-आज़म-ए-बिहार",
+      metaTitleEn: "Fatwa Collection | Mufti Sanaullah Khan, Bihar",
+      metaTitleUr: "فتاویٰ کا مستند ذخیرہ | مفتیِ اعظم بہار، سیتامڑھی",
+      metaTitleHi: "फ़तवा संग्रह | मुफ़्ती सनाउल्लाह ख़ान, बिहार",
       metaDescriptionEn:
-        "Searchable archive of Islamic legal verdicts (Fatwas).",
-      metaDescriptionUr: "مستند شرعی فتاویٰ کا آرکائیو۔",
-      metaDescriptionHi: "खोज योग्य फ़तवा संग्रह।",
+        "Searchable archive of verified Fatwas and Islamic legal verdicts issued since 1982 by Mufti Muhammad Sanaullah Khan Sanaul Quadri, Mufti-Azam-e-Bihar.",
+      metaDescriptionUr:
+        "مفتیِ اعظم بہار مفتی محمد ثناء اللہ خان ثناء القادری کے ۱۹۸۲ء سے جاری مستند شرعی فتاویٰ اور فقہی احکامات کا قابلِ تلاش ڈیجیٹل آرکائیو۔",
+      metaDescriptionHi:
+        "मुफ़्ती-ए-आज़म-ए-बिहार मुफ़्ती मुहम्मद सनाउल्लाह ख़ान सनाउल क़ादरी द्वारा १९८२ से जारी प्रमाणित फ़तवों और शरई फैसलों का डिजिटल संग्रह।",
     },
     {
       pageKey: "books",
       slug: "books",
-      metaTitleEn: "Books & Publications — Mufti Muhammad Sanaullah Khan",
-      metaTitleUr: "تصانیف اور مطبوعات — مفتی محمد ثناء اللہ خان",
-      metaTitleHi: "पुस्तकें एवं प्रकाशन — मुफ़्ती मुहम्मद सनाउल्लाह ख़ान",
+      metaTitleEn: "Books & Publications | Mufti Sanaullah Khan, Bihar",
+      metaTitleUr: "تصانیف اور کتب | مفتی محمد ثناء اللہ خان، بہار",
+      metaTitleHi: "पुस्तकें एवं प्रकाशन | मुफ़्ती सनाउल्लाह ख़ान, बिहार",
       metaDescriptionEn:
-        "Published books including Fatwa Mufti Aazam Bihar and Anbarul Waju.",
-      metaDescriptionUr: "فتاویٰ مفتی اعظم بہار اور عنبر الوضو سمیت مطبوعہ تصانیف۔",
-      metaDescriptionHi: "फ़तवा मुफ़्ती-ए-आज़म बिहार और अंबरुल वज़ू सहित प्रकाशित कृतियाँ।",
+        "Published Islamic books by Mufti Muhammad Sanaullah Khan Sanaul Quadri, including Fatwa Mufti Aazam Bihar (Vol. 1) and Anbarul Waju, Sitamarhi.",
+      metaDescriptionUr:
+        "مفتی محمد ثناء اللہ خان ثناء القادری کی مطبوعہ تصانیف بشمول فتاویٰ مفتی اعظم بہار (جلد اول) اور عنبر الوضو اور دینی و علمی کتب کا تعارف۔",
+      metaDescriptionHi:
+        "मुफ़्ती मुहम्मद सनाउल्लाह ख़ान सनाउल क़ादरी की प्रकाशित पुस्तकें, जिनमें फ़तवा मुफ़्ती-ए-आज़म बिहार (जिल्द १) और अंबरुल वज़ू प्रमुख हैं।",
     },
     {
       pageKey: "articles",
       slug: "articles",
-      metaTitleEn: "Scholarly Articles — Mufti Muhammad Sanaullah Khan",
-      metaTitleUr: "علمی مضامین — مفتی محمد ثناء اللہ خان",
-      metaTitleHi: "विद्वत्तापूर्ण लेख — मुफ़्ती मुहम्मद सनाउल्लाह ख़ान",
-      metaDescriptionEn: "Essays and scholarly articles.",
-      metaDescriptionUr: "فقہی و دینی مضامین۔",
-      metaDescriptionHi: "विद्वत्तापूर्ण लेख एवं निबंध।",
+      metaTitleEn: "Scholarly Articles | Mufti Sanaullah Khan, Bihar",
+      metaTitleUr: "علمی و فقہی مضامین | مفتی محمد ثناء اللہ خان، بہار",
+      metaTitleHi: "विद्वत्तापूर्ण लेख | मुफ़्ती सनाउल्लाह ख़ान, बिहार",
+      metaDescriptionEn:
+        "Scholarly essays, juristic articles, and community notes published by Mufti Muhammad Sanaullah Khan Sanaul Quadri, renowned Maulana of Sitamarhi, Bihar.",
+      metaDescriptionUr:
+        "سیتامڑھی، بہار کے ممتاز عالمِ دین مفتی محمد ثناء اللہ خان ثناء القادری کے تحریر کردہ فقہی و دینی مضامین، علمی مقالات اور اصلاحی تحریریں۔",
+      metaDescriptionHi:
+        "सीतामढ़ी, बिहार के प्रख्यात इस्लामी विद्वान मुफ़्ती मुहम्मद सनाउल्लाह ख़ान सनाउल क़ादरी द्वारा लिखित विद्वत्तापूर्ण लेख और धार्मिक निबंध।",
     },
     {
       pageKey: "speeches",
       slug: "speeches",
-      metaTitleEn: "Speeches & Lectures — Mufti-Azam-e-Bihar",
-      metaTitleUr: "خطابات اور بیانات — مفتیِ اعظم بہار",
-      metaTitleHi: "भाषण एवं व्याख्यान — मुफ़्ती-ए-आज़म-ए-बिहार",
-      metaDescriptionEn: "Recorded speeches and video lectures.",
-      metaDescriptionUr: "مفتی صاحب کے ریکارڈ شدہ خطابات اور بیانات۔",
-      metaDescriptionHi: "मुफ़्ती साहब के रिकॉर्ड किए गए व्याख्यान।",
+      metaTitleEn: "Speeches & Lectures | Mufti-Azam-e-Bihar Archive",
+      metaTitleUr: "خطابات و بیانات | مفتیِ اعظم بہار، سیتامڑھی",
+      metaTitleHi: "भाषण एवं व्याख्यान | मुफ़्ती-ए-आज़म-ए-बिहार",
+      metaDescriptionEn:
+        "Recorded speeches and lectures of Maulana Mufti Muhammad Sanaullah Khan Sanaul Quadri, Mufti-Azam-e-Bihar, preserved from Sitamarhi, Bihar.",
+      metaDescriptionUr:
+        "مفتیِ اعظم بہار حضرت مولانا مفتی محمد ثناء اللہ خان ثناء القادری کے محفوظ آڈیو و ویڈیو خطابات، دینی بیانات اور علمی مجالس کی ریکارڈنگز۔",
+      metaDescriptionHi:
+        "मुफ़्ती-ए-आज़म-ए-बिहार मौलाना मुफ़्ती मुहम्मद सनाउल्लाह ख़ान सनाउल क़ादरी के सीतामढ़ी, बिहार से संरक्षित ऑडियो और वीडियो व्याख्यान।",
     },
     {
       pageKey: "achievements",
       slug: "achievements",
-      metaTitleEn: "Achievements & Recognitions — Mufti-Azam-e-Bihar",
-      metaTitleUr: "اعزازات اور خدمات — مفتیِ اعظم بہار",
-      metaTitleHi: "उपलब्धियाँ एवं सम्मान — मुफ़्ती-ए-आज़म-ए-बिहार",
+      metaTitleEn: "Achievements & Title | Mufti-Azam-e-Bihar 2018",
+      metaTitleUr: "اعزازات اور خدمات | مفتیِ اعظم بہار، سیتامڑھی",
+      metaTitleHi: "उपलब्धियाँ व सम्मान | मुफ़्ती-ए-आज़म-ए-बिहार २०१८",
       metaDescriptionEn:
-        "Mufti-Azam-e-Bihar award, citation, and Fatwa services since 1982.",
-      metaDescriptionUr: "مفتیِ اعظم بہار ایوارڈ اور ۱۹۸۲ء سے دینی خدمات۔",
-      metaDescriptionHi: "मुफ़्ती-ए-आज़म-ए-बिहार सम्मान एवं १९८२ से धार्मिक सेवाएँ।",
+        "Verified milestones of Mufti Muhammad Sanaullah Khan Sanaul Quadri: serving Fatwa duties since 1982 and awarded Mufti-Azam-e-Bihar in 2018.",
+      metaDescriptionUr:
+        "مفتی محمد ثناء اللہ خان ثناء القادری کی مستند خدمات: ۱۹۸۲ء سے فتاویٰ کی خدمت اور ۲۰۱۸ء میں مفتیِ اعظم بہار کے عظیم اعزاز سے نوازا جانا۔",
+      metaDescriptionHi:
+        "मुफ़्ती मुहम्मद सनाउल्लाह ख़ान सनाउल क़ादरी की प्रमाणित उपलब्धियाँ: १९८२ से फ़तवा सेवाएँ और २०१८ में मुफ़्ती-ए-आज़म-ए-बिहार का सम्मान।",
     },
     {
       pageKey: "gallery",
       slug: "gallery",
-      metaTitleEn: "Historical Gallery — Mufti-Azam-e-Bihar",
-      metaTitleUr: "تصویری آرکائیو — مفتیِ اعظم بہار",
-      metaTitleHi: "ऐतिहासिक दीर्घा — मुफ़्ती-ए-आज़म-ए-बिहार",
-      metaDescriptionEn: "Photographs, award ceremonies, and documents.",
-      metaDescriptionUr: "تقریبات، تصاویر اور محفوظ دستاویزات۔",
-      metaDescriptionHi: "छायाचित्र, समारोह और दस्तावेज़।",
+      metaTitleEn: "Historical Gallery | Mufti-Azam-e-Bihar Archive",
+      metaTitleUr: "تاریخی تصویری گیلری | مفتیِ اعظم بہار، سیتامڑھی",
+      metaTitleHi: "ऐतिहासिक छायाचित्र दीर्घा | मुफ़्ती-ए-आज़म-ए-बिहार",
+      metaDescriptionEn:
+        "Verified historical photographs, award ceremony moments, and scanned archival documents of Mufti Muhammad Sanaullah Khan Sanaul Quadri in Bihar.",
+      metaDescriptionUr:
+        "مفتیِ اعظم بہار مفتی محمد ثناء اللہ خان ثناء القادری کی تاریخی تصاویر، اعزازی تقریب کے لمحات اور محفوظ دستاویزات کی نایاب تصویری گیلری۔",
+      metaDescriptionHi:
+        "मुफ़्ती-ए-आज़म-ए-बिहार मुफ़्ती मुहम्मद सनाउल्लाह ख़ान सनाउल क़ादरी की ऐतिहासिक तस्वीरें, सम्मान समारोह एवं प्रमाणित अभिलेखीय दस्तावेज़।",
     },
     {
       pageKey: "contact",
       slug: "contact",
-      metaTitleEn: "Contact & Location — Sitamarhi, Bihar",
-      metaTitleUr: "رابطہ اور پتہ — سیتامڑھی، بہار",
-      metaTitleHi: "संपर्क एवं स्थान — सीतामढ़ी, बिहार",
+      metaTitleEn: "Contact & Office | Sitamarhi, Bihar — Mufti Sahab",
+      metaTitleUr: "رابطہ اور پتہ | آزاد چوک سیتامڑھی، بہار — مفتی صاحب",
+      metaTitleHi: "संपर्क व कार्यालय | सीतामढ़ी, बिहार — मुफ़्ती साहब",
       metaDescriptionEn:
-        "Sitamarhi office, Marpa village address, and contact numbers.",
-      metaDescriptionUr: "سیتامڑھی دفتر، گاؤں مرپا اور رابطہ نمبر۔",
-      metaDescriptionHi: "सीतामढ़ी कार्यालय, ग्राम मरपा और संपर्क नंबर।",
+        "Official office at Azad Chowk, Sursand Road, Sitamarhi, Bihar; Marpa village (Sonbarsa); and verified phone numbers for Mufti Sanaullah Khan.",
+      metaDescriptionUr:
+        "آزاد چوک، سرسنڈ روڈ، سیتامڑھی، بہار میں مرکزی دفتر، گاؤں مرپا (سونبرسا) کا مکمل پتہ اور مفتی محمد ثناء اللہ خان صاحب کے رابطہ نمبرز۔",
+      metaDescriptionHi:
+        "आज़ाद चौक, सुरसंड रोड, सीतामढ़ी (बिहार) स्थित कार्यालय, ग्राम मरपा (सोनबरसा) का पता और मुफ़्ती सनाउल्लाह ख़ान के संपर्क नंबर।",
     },
   ];
 

@@ -63,14 +63,50 @@ const jetbrainsMono = JetBrains_Mono({
   display: "swap",
 });
 
+const SITE_URL = (
+  process.env.NEXT_PUBLIC_SITE_URL || "https://muftiazambihar.online"
+).replace(/\/+$/, "");
+
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
   title: {
-    default: "Mufti Muhammad Sanaullah Khan Sanaul Quadri — Official Website",
-    template: "%s | Mufti-Azam-e-Bihar",
+    default: "Mufti Sanaullah Khan — Mufti-Azam-e-Bihar | Official Site",
+    template: "%s",
   },
   description:
-    "Official digital archive, fatwa collection, publications, and scholarly legacy of Mufti Muhammad Sanaullah Khan Sanaul Quadri (Mufti-Azam-e-Bihar).",
+    "Official archive of Maulana Mufti Muhammad Sanaullah Khan Sanaul Quadri (Mufti-Azam-e-Bihar), Sitamarhi, Bihar: Fatwas since 1982, books & biography.",
   applicationName: "Mufti-Azam-e-Bihar",
+  keywords: [
+    "Mufti Muhammad Sanaullah Khan Sanaul Quadri",
+    "Maulana Sanaullah Khan Bihar",
+    "Mufti-Azam-e-Bihar",
+    "Sitamarhi Bihar",
+    "Fatwa Archive",
+  ],
+  openGraph: {
+    type: "website",
+    siteName: "Mufti-Azam-e-Bihar",
+    locale: "en_IN",
+    url: `${SITE_URL}/en/`,
+    title: "Mufti Sanaullah Khan — Mufti-Azam-e-Bihar | Official Site",
+    description:
+      "Official archive of Maulana Mufti Muhammad Sanaullah Khan Sanaul Quadri (Mufti-Azam-e-Bihar), Sitamarhi, Bihar: Fatwas since 1982, books & biography.",
+    images: [
+      {
+        url: `${SITE_URL}/media/profile.webp`,
+        width: 1200,
+        height: 630,
+        alt: "Mufti Muhammad Sanaullah Khan Sanaul Quadri — Mufti-Azam-e-Bihar",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Mufti Sanaullah Khan — Mufti-Azam-e-Bihar | Official Site",
+    description:
+      "Official archive of Maulana Mufti Muhammad Sanaullah Khan Sanaul Quadri (Mufti-Azam-e-Bihar), Sitamarhi, Bihar: Fatwas since 1982, books & biography.",
+    images: [`${SITE_URL}/media/profile.webp`],
+  },
   appleWebApp: {
     capable: true,
     statusBarStyle: "default",
@@ -83,6 +119,13 @@ export const metadata: Metadata = {
     ],
     apple: [{ url: "/icons/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
   },
+  ...(process.env.NEXT_PUBLIC_GSC_VERIFICATION
+    ? {
+        verification: {
+          google: process.env.NEXT_PUBLIC_GSC_VERIFICATION,
+        },
+      }
+    : {}),
 };
 
 export const viewport: Viewport = {

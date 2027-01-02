@@ -5,6 +5,7 @@ import type { Metadata } from "next";
 import { isValidLocale, LOCALES, type Locale } from "@/i18n/config";
 import { formatArchiveDate, getDictionary, pickLocalized } from "@/i18n/utils";
 import { getPublishedArticleBySlug, getPublishedArticles } from "@/lib/queries";
+import { buildEntityMetadata } from "@/lib/seo";
 
 export async function generateStaticParams() {
   const items = await getPublishedArticles();
@@ -24,19 +25,38 @@ export async function generateMetadata({
   const { locale, slug } = await params;
   const loc: Locale = isValidLocale(locale) ? locale : "en";
   const article = await getPublishedArticleBySlug(slug);
-  if (!article) return { title: "Article Not Found" };
+  if (!article) {
+    return buildEntityMetadata({
+      locale: loc,
+      rawTitle: "Scholarly Article Archive",
+      rawDescription:
+        "Scholarly essay from the archive of Mufti Muhammad Sanaullah Khan Sanaul Quadri, Mufti-Azam-e-Bihar, Sitamarhi, Bihar.",
+      path: `articles/${slug}`,
+    });
+  }
 
-  const title =
-    article.metaTitle ||
-    pickLocalized(article as unknown as Record<string, unknown>, "title", loc);
-  return {
-    title,
-    description:
-      article.metaDescription ||
-      pickLocalized(article as unknown as Record<string, unknown>, "excerpt", loc),
-    robots: article.noIndex ? { index: false, follow: false } : undefined,
-    openGraph: article.ogImage ? { images: [{ url: article.ogImage }] } : undefined,
-  };
+  const articleTitle = pickLocalized(
+    article as unknown as Record<string, unknown>,
+    "title",
+    loc
+  );
+  const title = article.metaTitle || articleTitle;
+  const desc =
+    article.metaDescription ||
+    pickLocalized(article as unknown as Record<string, unknown>, "excerpt", loc) ||
+    `${articleTitle} — scholarly article by Mufti Muhammad Sanaullah Khan Sanaul Quadri, Sitamarhi, Bihar.`;
+  return buildEntityMetadata({
+    locale: loc,
+    rawTitle: title,
+    rawDescription: desc,
+    path: `articles/${slug}`,
+    imageUrl: article.ogImage || article.coverImageUrl,
+    noIndex: article.noIndex,
+    type: "article",
+    publishedTime: article.publishedAt
+      ? article.publishedAt.toISOString()
+      : undefined,
+  });
 }
 
 export default async function ArticleDetailPage({

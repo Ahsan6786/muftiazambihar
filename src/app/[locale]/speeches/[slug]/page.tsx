@@ -5,6 +5,7 @@ import type { Metadata } from "next";
 import { isValidLocale, LOCALES, type Locale } from "@/i18n/config";
 import { formatArchiveDate, getDictionary, pickLocalized } from "@/i18n/utils";
 import { getPublishedSpeechBySlug, getPublishedSpeeches } from "@/lib/queries";
+import { buildEntityMetadata } from "@/lib/seo";
 import { AudioPlayer } from "@/components/public/AudioPlayer";
 import { VideoPlayer } from "@/components/public/VideoPlayer";
 
@@ -26,17 +27,37 @@ export async function generateMetadata({
   const { locale, slug } = await params;
   const loc: Locale = isValidLocale(locale) ? locale : "en";
   const speech = await getPublishedSpeechBySlug(slug);
-  if (!speech) return { title: "Speech Not Found" };
+  if (!speech) {
+    return buildEntityMetadata({
+      locale: loc,
+      rawTitle: "Recorded Speech Archive",
+      rawDescription:
+        "Recorded speech from the archive of Mufti Muhammad Sanaullah Khan Sanaul Quadri, Mufti-Azam-e-Bihar, Sitamarhi, Bihar.",
+      path: `speeches/${slug}`,
+    });
+  }
 
-  const title =
-    speech.metaTitle ||
-    pickLocalized(speech as unknown as Record<string, unknown>, "title", loc);
-  return {
-    title,
-    description: speech.metaDescription || title,
-    robots: speech.noIndex ? { index: false, follow: false } : undefined,
-    openGraph: speech.ogImage ? { images: [{ url: speech.ogImage }] } : undefined,
-  };
+  const speechTitle = pickLocalized(
+    speech as unknown as Record<string, unknown>,
+    "title",
+    loc
+  );
+  const title = speech.metaTitle || speechTitle;
+  const desc =
+    speech.metaDescription ||
+    `${speechTitle} — recorded lecture by Mufti Muhammad Sanaullah Khan Sanaul Quadri, Mufti-Azam-e-Bihar, Sitamarhi.`;
+  return buildEntityMetadata({
+    locale: loc,
+    rawTitle: title,
+    rawDescription: desc,
+    path: `speeches/${slug}`,
+    imageUrl: speech.ogImage || speech.thumbnailUrl,
+    noIndex: speech.noIndex,
+    type: "article",
+    publishedTime: (speech.publishedAt || speech.recordedDate)
+      ? (speech.publishedAt || speech.recordedDate)!.toISOString()
+      : undefined,
+  });
 }
 
 export default async function SpeechDetailPage({

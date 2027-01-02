@@ -69,15 +69,20 @@ export DEPLOY_AUTHORIZED=YES
 ./infrastructure/scripts/deploy-frontend.sh
 ```
 
-### Step 7: Configure HTTPS & Custom Domain DNS (Without CloudFront)
-Choose the approved HTTPS method:
-- **Option A (Cloudflare Free, `₹0/mo`):**
-  1. Point domain nameservers to Cloudflare Free.
-  2. Add `CNAME @` -> `<FrontendWebsiteHttpEndpoint>` (Proxied = ON, SSL mode = Flexible for static S3 website origin).
-  3. Add `CNAME api` -> `<HttpApiEndpoint host>` (or attach ACM certificate to API Gateway Custom Domain and set SSL = Full Strict).
-- **Option B (Pure AWS via API Gateway Custom Domain + ACM, `~₹30–₹100/mo`):**
-  1. Request free ACM certificate in `ap-south-1` for `yourdomain.com` and validate via DNS CNAME at your existing DNS provider.
-  2. Map API Gateway Custom Domain to your API/SSR Lambda and point your DNS `CNAME`/`ALIAS` to the API Gateway domain target.
+### Step 7: Configure HTTPS & Custom Domain DNS for `muftiazambihar.online` (Without CloudFront)
+Because S3 Static Website Hosting (`muftiazambihar-frontend-728709252507.s3-website.ap-south-1.amazonaws.com`) is HTTP-only and resolves buckets using the HTTP `Host` header, connect `muftiazambihar.online` using **Cloudflare Free (`₹0/month`)**:
+1. Add `muftiazambihar.online` to Cloudflare Free and update your domain registrar nameservers to the two Cloudflare nameservers.
+2. In **Cloudflare DNS -> Records**:
+   - `CNAME` `@` -> `muftiazambihar-frontend-728709252507.s3-website.ap-south-1.amazonaws.com` (**Proxied / Orange Cloud = ON**)
+   - `CNAME` `www` -> `muftiazambihar-frontend-728709252507.s3-website.ap-south-1.amazonaws.com` (**Proxied / Orange Cloud = ON**)
+3. In **Cloudflare SSL/TLS -> Overview**: set encryption mode to **Flexible** (Cloudflare terminates HTTPS for `muftiazambihar.online` visitors and connects to the S3 website endpoint over HTTP) and enable **Always Use HTTPS**.
+4. **Important S3 Host Header Rule** — in **Cloudflare Rules -> Origin Rules -> Create rule**:
+   - When incoming requests match: All incoming requests (`Hostname equals muftiazambihar.online` OR `Hostname equals www.muftiazambihar.online`)
+   - **Host Header -> Rewrite to**: `muftiazambihar-frontend-728709252507.s3-website.ap-south-1.amazonaws.com`
+   *(This guarantees S3 serves the `muftiazambihar-frontend-728709252507` bucket cleanly over `https://muftiazambihar.online` with `₹0` extra AWS cost and without CloudFront.)*
+5. Redirect `www.muftiazambihar.online/*` -> `https://muftiazambihar.online/$1` (`301`) in **Rules -> Redirect Rules** so canonical SEO signals stay unified on `https://muftiazambihar.online`.
+
+*(Alternative pure-AWS option if not using Cloudflare: map an API Gateway Custom Domain + free `ap-south-1` ACM certificate, noting API Gateway request costs vs Cloudflare's `₹0/mo` static edge.)*
 
 ### Step 8: Post-Deploy Verification
 1. Verify HTTPS loads cleanly on custom domain.

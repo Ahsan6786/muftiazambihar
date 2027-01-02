@@ -1,4 +1,17 @@
+import type { Metadata } from "next";
 import Link from "next/link";
+
+export const metadata: Metadata = {
+  title: {
+    absolute: "Offline Mode | Mufti-Azam-e-Bihar Official Site",
+  },
+  description:
+    "Offline fallback notice for the Progressive Web App of Mufti Muhammad Sanaullah Khan Sanaul Quadri (Mufti-Azam-e-Bihar), Sitamarhi.",
+  robots: {
+    index: false,
+    follow: false,
+  },
+};
 
 export default function OfflinePage() {
   return (

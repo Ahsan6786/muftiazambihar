@@ -21,8 +21,8 @@ Parameters:
     Description: Dedicated S3 bucket for uploaded photographs and media
   AllowedOrigin:
     Type: String
-    Default: "http://localhost:3001"
-    Description: Allowed CORS origin for API Gateway & S3 presigned uploads
+    Default: "https://muftiazambihar.online"
+    Description: Primary custom domain origin for API Gateway & S3 presigned uploads
   SsmAdminPasswordParam:
     Type: String
     Default: "/muftiazambihar/admin/password-hash"
@@ -43,6 +43,8 @@ Conditions:
   HasCustomOrigin: !And
     - !Not [!Equals [!Ref AllowedOrigin, ""]]
     - !Not [!Equals [!Ref AllowedOrigin, !Sub "http://${FrontendBucketName}.s3-website.${AWS::Region}.amazonaws.com"]]
+    - !Not [!Equals [!Ref AllowedOrigin, "https://muftiazambihar.online"]]
+    - !Not [!Equals [!Ref AllowedOrigin, "https://www.muftiazambihar.online"]]
 
 Resources:
   # 1. Isolated Static Frontend Hosting Bucket
@@ -107,6 +109,8 @@ Resources:
               - PUT
             AllowedOrigins:
               - !Sub "http://${FrontendBucketName}.s3-website.${AWS::Region}.amazonaws.com"
+              - "https://muftiazambihar.online"
+              - "https://www.muftiazambihar.online"
               - !If
                 - HasCustomOrigin
                 - !Ref AllowedOrigin
@@ -275,7 +279,7 @@ Resources:
         Variables:
           TABLE_NAME: !Ref ContentTable
           MEDIA_BUCKET: !Ref MediaBucketName
-          ALLOWED_ORIGIN: !Ref AllowedOrigin
+          ALLOWED_ORIGIN: !Sub "${AllowedOrigin},https://www.muftiazambihar.online,http://${FrontendBucketName}.s3-website.${AWS::Region}.amazonaws.com"
           SSM_ADMIN_PASSWORD_PARAM: !Ref SsmAdminPasswordParam
           SSM_SESSION_SECRET_PARAM: !Ref SsmSessionSecretParam
           MAX_IMAGE_BYTES: "5242880"
@@ -305,6 +309,8 @@ Resources:
       CorsConfiguration:
         AllowOrigins:
           - !Sub "http://${FrontendBucketName}.s3-website.${AWS::Region}.amazonaws.com"
+          - "https://muftiazambihar.online"
+          - "https://www.muftiazambihar.online"
           - !If
             - HasCustomOrigin
             - !Ref AllowedOrigin

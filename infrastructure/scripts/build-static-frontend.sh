@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Builds the static S3 export bundle (./out) using NEXT_PUBLIC_API_URL while safely
-# stashing server-only Next.js Route Handlers/proxy/dynamic sitemap during the export build.
+# stashing server-only Next.js Route Handlers/proxy during the export build.
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -14,8 +14,13 @@ restore_server_files() {
   if [[ -f "${STASH_DIR}/proxy.ts" ]]; then
     mv "${STASH_DIR}/proxy.ts" "${ROOT_DIR}/src/proxy.ts"
   fi
-  if [[ -f "${STASH_DIR}/sitemap.ts" ]]; then
-    mv "${STASH_DIR}/sitemap.ts" "${ROOT_DIR}/src/app/sitemap.ts"
+  if [[ -d "${STASH_DIR}/next-dev-types" ]]; then
+    mkdir -p "${ROOT_DIR}/.next/dev"
+    mv "${STASH_DIR}/next-dev-types" "${ROOT_DIR}/.next/dev/types"
+  fi
+  if [[ -d "${STASH_DIR}/next-types" ]]; then
+    mkdir -p "${ROOT_DIR}/.next"
+    mv "${STASH_DIR}/next-types" "${ROOT_DIR}/.next/types"
   fi
   rmdir "$STASH_DIR" 2>/dev/null || true
 }
@@ -31,11 +36,15 @@ fi
 if [[ -f "${ROOT_DIR}/src/proxy.ts" ]]; then
   mv "${ROOT_DIR}/src/proxy.ts" "${STASH_DIR}/proxy.ts"
 fi
-if [[ -f "${ROOT_DIR}/src/app/sitemap.ts" ]]; then
-  mv "${ROOT_DIR}/src/app/sitemap.ts" "${STASH_DIR}/sitemap.ts"
+if [[ -d "${ROOT_DIR}/.next/dev/types" ]]; then
+  mv "${ROOT_DIR}/.next/dev/types" "${STASH_DIR}/next-dev-types"
+fi
+if [[ -d "${ROOT_DIR}/.next/types" ]]; then
+  mv "${ROOT_DIR}/.next/types" "${STASH_DIR}/next-types"
 fi
 
 pushd "$ROOT_DIR" >/dev/null
+export NEXT_PUBLIC_SITE_URL="${NEXT_PUBLIC_SITE_URL:-https://muftiazambihar.online}"
 NEXT_EXPORT=true npm run build
 popd >/dev/null
 
@@ -50,5 +59,7 @@ test -f "${ROOT_DIR}/out/hi/index.html"
 test -f "${ROOT_DIR}/out/admin/index.html"
 test -f "${ROOT_DIR}/out/admin/login/index.html"
 test -f "${ROOT_DIR}/out/admin/articles/index.html"
+test -f "${ROOT_DIR}/out/sitemap.xml"
+test -f "${ROOT_DIR}/out/robots.txt"
 
 echo "Static S3 export verified cleanly in ${ROOT_DIR}/out"

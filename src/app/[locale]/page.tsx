@@ -20,6 +20,7 @@ import { PortraitFrame } from "@/components/public/PortraitFrame";
 import { MediaShowcaseClient } from "@/components/public/MediaShowcaseClient";
 import { VideoPlayer } from "@/components/public/VideoPlayer";
 import { LiveFatwasHomeSection } from "@/components/public/LiveFatwasHomeSection";
+import { HomeStructuredData } from "@/components/public/StructuredData";
 
 export async function generateMetadata({
   params,
@@ -31,9 +32,9 @@ export async function generateMetadata({
   return buildPageMetadata({
     pageKey: "home",
     locale: loc,
-    fallbackTitle: "Mufti Muhammad Sanaullah Khan Sanaul Quadri",
+    fallbackTitle: "Mufti Sanaullah Khan — Mufti-Azam-e-Bihar | Official Site",
     fallbackDescription:
-      "Official website of Mufti Muhammad Sanaullah Khan Sanaul Quadri, Sitamarhi, Bihar.",
+      "Official archive of Maulana Mufti Muhammad Sanaullah Khan Sanaul Quadri (Mufti-Azam-e-Bihar), Sitamarhi, Bihar: Fatwas since 1982, books & biography.",
   });
 }
 
@@ -112,6 +113,15 @@ export default async function HomePage({
 
   return (
     <div>
+      <HomeStructuredData
+        locale={loc}
+        scholarName={activeName || "Mufti Muhammad Sanaullah Khan Sanaul Quadri"}
+        description={
+          shortIntro ||
+          "Official archive of Maulana Mufti Muhammad Sanaullah Khan Sanaul Quadri (Mufti-Azam-e-Bihar), Sitamarhi, Bihar."
+        }
+        phones={phones}
+      />
       {/* 1. Formatted Editorial Hero */}
       <section className="border-b border-[#1D4B38] bg-[#0F2F22]">
         <div className="mx-auto max-w-5xl px-4 sm:px-6 py-10 sm:py-16">

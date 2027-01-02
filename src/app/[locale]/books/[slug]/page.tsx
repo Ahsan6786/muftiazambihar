@@ -5,6 +5,7 @@ import type { Metadata } from "next";
 import { isValidLocale, LOCALES, type Locale } from "@/i18n/config";
 import { getDictionary, localizeMetaValue, pickLocalized } from "@/i18n/utils";
 import { getPublishedBookBySlug, getPublishedBooks } from "@/lib/queries";
+import { buildEntityMetadata } from "@/lib/seo";
 
 export async function generateStaticParams() {
   const items = await getPublishedBooks();
@@ -24,19 +25,35 @@ export async function generateMetadata({
   const { locale, slug } = await params;
   const loc: Locale = isValidLocale(locale) ? locale : "en";
   const book = await getPublishedBookBySlug(slug);
-  if (!book) return { title: "Book Not Found" };
+  if (!book) {
+    return buildEntityMetadata({
+      locale: loc,
+      rawTitle: "Publication Archive Item",
+      rawDescription:
+        "Published Islamic book entry from Mufti Muhammad Sanaullah Khan Sanaul Quadri, Mufti-Azam-e-Bihar, Sitamarhi, Bihar.",
+      path: `books/${slug}`,
+    });
+  }
 
-  const title =
-    book.metaTitle ||
-    pickLocalized(book as unknown as Record<string, unknown>, "title", loc);
-  return {
-    title,
-    description:
-      book.metaDescription ||
-      pickLocalized(book as unknown as Record<string, unknown>, "summary", loc),
-    robots: book.noIndex ? { index: false, follow: false } : undefined,
-    openGraph: book.ogImage ? { images: [{ url: book.ogImage }] } : undefined,
-  };
+  const bookTitle = pickLocalized(
+    book as unknown as Record<string, unknown>,
+    "title",
+    loc
+  );
+  const title = book.metaTitle || bookTitle;
+  const desc =
+    book.metaDescription ||
+    pickLocalized(book as unknown as Record<string, unknown>, "summary", loc) ||
+    `${bookTitle} — published work by Mufti Muhammad Sanaullah Khan Sanaul Quadri, Sitamarhi, Bihar.`;
+  return buildEntityMetadata({
+    locale: loc,
+    rawTitle: title,
+    rawDescription: desc,
+    path: `books/${slug}`,
+    imageUrl: book.ogImage || book.coverImageUrl,
+    noIndex: book.noIndex,
+    type: "article",
+  });
 }
 
 export default async function BookDetailPage({
